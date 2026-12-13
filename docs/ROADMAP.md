@@ -17,10 +17,10 @@ See "Milestone 1 prototype" in `docs/SPEC.md` for the rules.
 - [x] Oil gauge; lamp on/off tap; lamp turns off when oil runs out
 - [x] 90-second night timer and a results card with "Play again"
 - [x] Night picker with two hand-written night schedules (day-1 and harder)
-- [ ] Sound and vibration: wave loop, safe-exit chime, wreck thud
+- [x] Sound and vibration: wave loop, safe-exit chime, wreck thud
 - [x] `data/balance.tres` holds every number used above (tank 75)
 - [x] Tests: danger meter, oil use, reward bonus
-- [ ] Exported Android debug build runs on a real phone
+- [x] Exported Android debug build runs on a real phone
 
 **Gate:** 5 testers play both nights. Pass if at least 4 ask for or start another night unprompted
 and at most 1 calls aiming frustrating. If not, up to two rework rounds before questioning the concept.

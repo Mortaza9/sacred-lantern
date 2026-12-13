@@ -19,3 +19,6 @@ export_credentials.cfg
 # OS files
 .DS_Store
 Thumbs.db
+
+# Large original recordings, not shipped
+audio/source/
