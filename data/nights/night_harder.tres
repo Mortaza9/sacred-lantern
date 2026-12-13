@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="NightSchedule" load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/night_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data/rock_data.gd" id="2_rock"]
+[ext_resource type="Script" path="res://scripts/data/ship_spawn.gd" id="3_spawn"]
+[ext_resource type="Resource" path="res://data/ships/fishing_boat.tres" id="4_fishing"]
+[ext_resource type="Resource" path="res://data/ships/cargo_ship.tres" id="5_cargo"]
+
+[sub_resource type="Resource" id="Resource_rock_north_west"]
+script = ExtResource("2_rock")
+position = Vector2(250, 700)
+radius = 70.0
+
+[sub_resource type="Resource" id="Resource_rock_north_east"]
+script = ExtResource("2_rock")
+position = Vector2(820, 560)
+radius = 70.0
+
+[sub_resource type="Resource" id="Resource_rock_south_west"]
+script = ExtResource("2_rock")
+position = Vector2(230, 1500)
+radius = 70.0
+
+[sub_resource type="Resource" id="Resource_rock_south_east"]
+script = ExtResource("2_rock")
+position = Vector2(860, 1650)
+radius = 70.0
+
+[sub_resource type="Curve2D" id="Curve2D_fishing_north_west"]
+_data = {
+"points": PackedVector2Array(0, 0, 160, -20, -230, 845, -160, 0, 160, 0, 250, 795, -180, -50, 180, 50, 720, 930, -200, 0, 0, 0, 1320, 990)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_cargo_north_east"]
+_data = {
+"points": PackedVector2Array(0, 0, -170, -10, 1340, 420, 170, 0, -170, 0, 820, 360, 300, 30, 0, 0, -260, 250)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve2D_fishing_south_west"]
+_data = {
+"points": PackedVector2Array(0, 0, 150, 35, -230, 1505, -150, 0, 150, 0, 230, 1595, -90, -130, 80, 115, 500, 1850, -30, -140, 0, 0, 600, 2270)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_fishing_north_east"]
+_data = {
+"points": PackedVector2Array(0, 0, -160, -15, 1320, 540, 160, 0, -160, 0, 820, 465, 170, 25, -170, -25, 320, 345, 180, 0, 0, 0, -230, 330)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_cargo_south_west"]
+_data = {
+"points": PackedVector2Array(0, 0, 160, 0, -260, 1640, -150, 0, 110, 0, 230, 1705, -90, -90, 60, 70, 480, 1900, -20, -140, 0, 0, 520, 2310)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_fishing_south_east"]
+_data = {
+"points": PackedVector2Array(0, 0, 200, 0, -230, 1840, -200, 0, 150, 0, 430, 1850, -150, 0, 150, 0, 860, 1765, -150, 0, 0, 0, 1310, 1750)
+}
+point_count = 4
+
+[sub_resource type="Resource" id="Resource_spawn_fishing_1"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("4_fishing")
+delay_after_first_s = 0.0
+route = SubResource("Curve2D_fishing_north_west")
+
+[sub_resource type="Resource" id="Resource_spawn_cargo_1"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("5_cargo")
+delay_after_first_s = 5.0
+route = SubResource("Curve2D_cargo_north_east")
+
+[sub_resource type="Resource" id="Resource_spawn_fishing_2"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("4_fishing")
+delay_after_first_s = 10.0
+route = SubResource("Curve2D_fishing_south_west")
+
+[sub_resource type="Resource" id="Resource_spawn_fishing_3"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("4_fishing")
+delay_after_first_s = 38.0
+route = SubResource("Curve2D_fishing_north_east")
+
+[sub_resource type="Resource" id="Resource_spawn_cargo_2"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("5_cargo")
+delay_after_first_s = 39.0
+route = SubResource("Curve2D_cargo_south_west")
+
+[sub_resource type="Resource" id="Resource_spawn_fishing_4"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("4_fishing")
+delay_after_first_s = 50.0
+route = SubResource("Curve2D_fishing_south_east")
+
+[resource]
+script = ExtResource("1_schedule")
+id = "harder"
+name_key = "NIGHT_HARDER"
+rocks = Array[ExtResource("2_rock")]([SubResource("Resource_rock_north_west"), SubResource("Resource_rock_north_east"), SubResource("Resource_rock_south_west"), SubResource("Resource_rock_south_east")])
+ships = Array[ExtResource("3_spawn")]([SubResource("Resource_spawn_fishing_1"), SubResource("Resource_spawn_cargo_1"), SubResource("Resource_spawn_fishing_2"), SubResource("Resource_spawn_fishing_3"), SubResource("Resource_spawn_cargo_2"), SubResource("Resource_spawn_fishing_4")])

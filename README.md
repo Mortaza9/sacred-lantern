@@ -1,11 +1,11 @@
 # sacred-lantern
 
-A cozy 2D game about guiding ships with a lighthouse beam. Godot 4.7, GDScript.
+A cozy 2D game about guiding ships with a lighthouse beam. Godot 4.8, GDScript.
 Android and iOS first, then PC and web.
 
 ## Quick start
 
-1. Install Godot 4.7 (as `~/.local/bin/godot`), Git, pipx and gdtoolkit (`pipx install "gdtoolkit==4.*"`).
+1. Install Godot 4.8 (as `~/.local/bin/godot`), Git, pipx and gdtoolkit (`pipx install "gdtoolkit==4.*"`).
    Full Linux steps are in the "Claude Code setup" tab of the spec doc.
 2. Open this folder in Godot once so it imports everything.
 3. Install the GUT addon into `addons/gut/` (AssetLib: search "GUT", or download from its GitHub releases).

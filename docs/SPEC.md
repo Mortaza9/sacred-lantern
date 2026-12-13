@@ -15,9 +15,17 @@ All numbers are starting values: tune them in `data/balance.tres`, not in code.
 
 1. Night starts; lamp lit; first ship after 5 s.
 2. 4 to 8 ships per night (by day number) follow fixed routes from screen edges.
-3. Player drags a finger to aim the beam. Lifting the finger leaves the beam in place.
-   Tap the lamp to switch it on or off.
-4. Night ends after 90 s or when the last ship leaves. Results card: ships saved, coins, damage.
+3. A short tap on the lamp switches it on or off (generous tap area). Any other tap or drag
+   aims the beam. Lifting the finger leaves the beam in place.
+4. A ship is saved as soon as it leaves the screen. The night ends after 90 s or when the last ship
+   has left the screen. Any ship still afloat at 90 s counts
+   as saved. Results card: ships saved, coins, damage.
+
+### Layout and visibility
+
+- The lighthouse is centred horizontally, about 65% of the way down the screen. The beam turns 360 deg.
+- In the dark, ships show their own lanterns and rocks show as faint shapes. The beam reveals both.
+  Fog is the exception: rocks stay hidden until lit.
 
 ### Beam
 
@@ -27,13 +35,18 @@ All numbers are starting values: tune them in `data/balance.tres`, not in code.
 | Range | 60% of screen height | 90% |
 | Rotation speed | 180 deg/s, eased | 270 deg/s |
 | Oil use while lit | 1 unit/s | 0.6 units/s |
-| Tank size | 60 units | 120 units |
+| Tank size | 75 units | 120 units |
+
+A ship is lit if any part of it touches the cone. Rocks cast no shadow.
 
 ### Danger
 
 - Each ship has a danger meter 0 to 100.
 - Within 1.5 ship-lengths of a rock AND outside the beam: +25/s.
-- Inside the beam: -40/s, and the ship steers away from nearby rocks.
+- Inside the beam: -40/s. The ship eases sideways away from nearby rocks, then drifts back to its route.
+- Outside the beam and clear of rocks: danger holds its value.
+- Feedback: a pulsing ring fills around the ship, with a wobble above 50. No numbers or bars.
+  A wrecking ship veers onto the rock, and its ring bursts the moment the ship is lost.
 - At 100: ship runs aground. No game over: reward lost, crew rows to the island,
   a grumpy letter arrives next day.
 - Safe exit pays the ship's reward; +20% bonus if danger never passed 50.
@@ -42,6 +55,9 @@ All numbers are starting values: tune them in `data/balance.tres`, not in code.
 
 - Running out turns the lamp off for the rest of the night.
 - Target: most nights end with 10 to 30% of the tank left.
+- The gauge starts warning at 10% of the tank.
+- Switching the lamp off is a real but light decision. With 75 units, a full night needs at least
+  15 s dark, and hitting the target means about 22 to 38 s dark.
 
 ### Difficulty curve (capped at day 25)
 
@@ -71,7 +87,7 @@ Activities: Shop, Repairs, Mailbox, Island view. Big "Light the lamp" button sta
 | Wider lens | 3 | Cone +7 deg | 80 / 200 / 450 |
 | Brighter flame | 3 | Range +10% | 80 / 200 / 450 |
 | Smooth gears | 2 | Rotation +45 deg/s | 120 / 300 |
-| Larger oil tank | 3 | Tank +20 units | 100 / 250 / 500 |
+| Larger oil tank | 3 | Tank +15 units | 100 / 250 / 500 |
 | Efficient wick | 2 | Oil use -20% | 150 / 400 |
 | Fog horn | 1 | Tap: slow all ships 5 s, once per night | 350 |
 | Rowboat | 1 | Rescued crews give half reward | 300 + 10 driftwood |
@@ -86,6 +102,34 @@ Island stages by total ships saved: Bare rock (0), Keeper's home (50), Harbour l
 - Good night: 40-80 coins early, 120-200 by day 20.
 - Full upgrade set (~4,000 coins) reached around day 30-35 (~3 hours of play).
 - The player can afford one meaningful purchase almost every day.
+
+**Open problem, to solve in Milestone 2:** early nights lose money. A perfect day-1 night pays about
+38 coins (4 fishing boats plus bonus), below the 40-80 target, while hitting the oil target costs
+about 52 to 68 coins of oil.
+
+## Milestone 1 prototype
+
+These rules apply to the prototype only. Its goal is to prove that aiming the beam is fun.
+
+- The tank starts full and free every night. Coins are only a score: the results card shows that
+  night's coins and nothing carries over.
+- Two hand-written nights, the same every time:
+  - Day-1 night: 4 fishing boats. It is forgiving about oil.
+  - Harder night: 4 fishing boats and 2 cargo ships, with at least two moments where two ships are
+    in danger together. Wasting oil costs a boat.
+- Every route passes close enough to a rock that the ship wrecks if it is never lit. A fishing boat
+  needs about 6 s in danger to wreck, so speeds and rock sizes must allow that.
+- Sound: a wave loop (it carries on under the results card), a safe-exit chime, a wreck thud, and vibration.
+- Screens: a two-button night picker, the night, and a results card (saved, wrecked, coins, oil left,
+  "Play again"). No title screen, pause or saving features.
+
+**Fun gate**
+
+- Five testers, on an Android phone, each play the day-1 night and then the harder one. Then say
+  "that's all" and watch silently.
+- Pass: at least 4 of 5 ask for or start another night unprompted, and at most 1 calls aiming frustrating.
+- Fail: up to two rounds of rework, a week each at most, before questioning the concept. Milestone 2
+  waits until the gate passes.
 
 ## Content
 

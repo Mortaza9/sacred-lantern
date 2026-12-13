@@ -1,7 +1,7 @@
 # sacred-lantern
 
 Cozy 2D management game for mobile (Android, iOS first; PC and web later).
-Engine: Godot 4.7, language: GDScript (statically typed).
+Engine: Godot 4.8, language: GDScript (statically typed).
 
 - Full game spec: `docs/SPEC.md` (source of truth for every number and rule)
 - Roadmap and milestone checklists: `docs/ROADMAP.md`
@@ -34,6 +34,7 @@ If `godot` is not on PATH, ask the user for the Godot executable path. Never gue
 scenes/<screen>/<name>.tscn + <name>.gd   one folder per screen (title, night, results, day, ui)
 scripts/autoload/                         the four singletons
 scripts/data/                             Resource classes (ShipType, Upgrade, Letter, Balance)
+scripts/rules/                            pure game rules with no nodes, unit-tested
 data/                                     .tres content and balance files
 art/  audio/                              assets
 localization/translations.csv             all player-facing text (keys, en, fr)

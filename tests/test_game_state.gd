@@ -25,3 +25,60 @@ func test_save_round_trip_keeps_values() -> void:
 	GameState.from_dict(saved)
 	assert_eq(GameState.coins, 120)
 	assert_eq(GameState.get_upgrade_level("wider_lens"), 2)
+
+
+func test_spending_every_last_coin_succeeds() -> void:
+	GameState.add_coins(10)
+	assert_true(GameState.spend_coins(10))
+	assert_eq(GameState.coins, 0)
+
+
+## Through JSON text, as the save file holds it.
+func test_save_round_trip_through_json_keeps_every_saved_field() -> void:
+	(
+		GameState
+		. from_dict(
+			{
+				"day": 9,
+				"coins": 120,
+				"oil": 12.5,
+				"driftwood": 4,
+				"ships_saved_total": 51,
+				"upgrade_levels": {"wider_lens": 2},
+				"letters_read": ["first_letter"],
+			}
+		)
+	)
+	var text: String = JSON.stringify(GameState.to_dict())
+	GameState.from_dict({})
+	GameState.from_dict(JSON.parse_string(text))
+	assert_eq(GameState.day, 9)
+	assert_eq(GameState.coins, 120)
+	assert_eq(GameState.oil, 12.5)
+	assert_eq(GameState.driftwood, 4)
+	assert_eq(GameState.ships_saved_total, 51)
+	assert_eq(GameState.get_upgrade_level("wider_lens"), 2)
+	assert_eq(GameState.letters_read, ["first_letter"] as Array[String])
+
+
+## The store confirms the unlock, so a save file must not be able to grant it.
+func test_a_save_cannot_unlock_the_full_game() -> void:
+	var was: bool = GameState.full_game_unlocked
+	GameState.full_game_unlocked = false
+	assert_false(GameState.to_dict().has("full_game_unlocked"))
+	GameState.from_dict({"full_game_unlocked": true})
+	assert_false(GameState.full_game_unlocked)
+	GameState.full_game_unlocked = was
+
+
+func test_oil_defaults_to_full_tank() -> void:
+	assert_eq(GameState.oil, 75.0)
+
+
+func test_start_prototype_night_stores_schedule_and_refills_tank() -> void:
+	var schedule: NightSchedule = NightSchedule.new()
+	GameState.set_oil(10.0)
+	GameState.start_prototype_night(schedule)
+	assert_same(GameState.selected_night, schedule)
+	assert_eq(GameState.oil, 75.0)
+	GameState.selected_night = null

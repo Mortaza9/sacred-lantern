@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ShipType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ship_type.gd" id="1_ship_type"]
+
+[resource]
+script = ExtResource("1_ship_type")
+id = "fishing_boat"
+name_key = "SHIP_FISHING"
+first_day = 1
+speed = 40.0
+size = 0
+length_px = 70.0
+width_px = 28.0
+reward = 8
+danger_rate_multiplier = 0.7
+turn_rate = 1.0

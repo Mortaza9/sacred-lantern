@@ -1,0 +1,186 @@
+extends Node2D
+## Night shift screen. The play world has a fixed size (the base resolution) on every
+## phone: the camera keeps it centred and any extra screen space only shows more sea.
+
+## The coins earned this night changed. They are not added to GameState.
+signal night_coins_changed(coins: int)
+
+const ROCK_SCENE: PackedScene = preload("res://scenes/night/rock.tscn")
+const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
+const RESULTS_SCENE: PackedScene = preload("res://scenes/results/results.tscn")
+
+## Played when no night has been selected, such as when the game is run straight into this scene.
+@export var default_night: NightSchedule
+
+## Seconds since the night started.
+var _elapsed_s: float = 0.0
+## Ships still to appear, latest first, so the next one is at the back.
+var _pending: Array[ShipSpawn] = []
+## Ships now on their routes.
+var _ships: Array[Ship] = []
+var _rock_data: Array[RockData] = []
+## This night's results so far.
+var _saved_count: int = 0
+var _wrecked_count: int = 0
+var _coins: int = 0
+var _over: bool = false
+## What the screen shows of the play world. Ships that leave it are gone.
+var _view: Rect2
+## The tree's Back button behaviour from before this screen, put back on leaving.
+var _quit_on_go_back_before: bool = true
+
+@onready var _rocks: Node2D = $Rocks
+@onready var _routes: Node2D = $Routes
+@onready var _lighthouse: Lighthouse = $Lighthouse
+@onready var _camera: Camera2D = $Camera
+@onready var _hud: NightHud = $Hud
+
+
+func _ready() -> void:
+	var base_size: Vector2 = NightRules.base_size()
+	_camera.position = base_size * 0.5
+	_lighthouse.position = NightRules.lighthouse_position(GameState.balance, base_size)
+	_lighthouse.setup(GameState.balance)
+	var night: NightSchedule = _current_night()
+	# Refills the tank, which a loaded save may have left partly empty.
+	GameState.start_prototype_night(night)
+	_build_rocks(night)
+	_queue_ships(night)
+	night_coins_changed.connect(_hud.set_coins)
+	get_viewport().size_changed.connect(_update_view)
+	_update_view()
+	AudioManager.start_waves()
+
+
+## Android's Back button, and the edge swipe that stands for it, must not close the game here.
+func _enter_tree() -> void:
+	_quit_on_go_back_before = get_tree().quit_on_go_back
+	get_tree().quit_on_go_back = false
+
+
+## Stops the waves however the night is left. They play on under the results card until then.
+func _exit_tree() -> void:
+	get_tree().quit_on_go_back = _quit_on_go_back_before
+	AudioManager.stop_waves()
+
+
+func _physics_process(delta: float) -> void:
+	if _over:
+		return
+	_elapsed_s += delta
+	_burn_oil(delta)
+	while not _pending.is_empty() and _elapsed_s >= _spawn_time_s(_pending.back()):
+		_spawn_ship(_pending.pop_back())
+	for ship: Ship in _ships:
+		ship.step_night(delta, _lighthouse.is_area_lit(ship.get_hit_box()), _rock_data)
+	_drop_ships_out_of_view()
+	var all_spawned: bool = _pending.is_empty()
+	if NightRules.is_night_over(_elapsed_s, all_spawned, _ships.size(), GameState.balance):
+		_end_night()
+
+
+## The screen sets this itself, again whenever its size changes.
+func set_view(view: Rect2) -> void:
+	_view = view
+
+
+func get_saved_count() -> int:
+	return _saved_count
+
+
+func get_wrecked_count() -> int:
+	return _wrecked_count
+
+
+func get_night_coins() -> int:
+	return _coins
+
+
+func _current_night() -> NightSchedule:
+	return GameState.selected_night if GameState.selected_night != null else default_night
+
+
+func _update_view() -> void:
+	var view_size: Vector2 = get_viewport().get_visible_rect().size
+	set_view(NightRules.view_rect(view_size, NightRules.base_size()))
+
+
+## Backwards, as a ship that leaves is erased from the list.
+func _drop_ships_out_of_view() -> void:
+	for i: int in range(_ships.size() - 1, -1, -1):
+		_ships[i].step_view(_view)
+
+
+## Runs before the ships are checked, so an empty tank leaves them unlit from this step.
+func _burn_oil(delta: float) -> void:
+	var lamp_on: bool = _lighthouse.is_lamp_on()
+	GameState.set_oil(NightRules.step_oil(GameState.oil, delta, lamp_on, GameState.balance))
+	if GameState.oil <= 0.0:
+		_lighthouse.lock_off()
+
+
+## Pays the ships still afloat, freezes the night where it is and shows the results over it.
+func _end_night() -> void:
+	_over = true
+	for ship: Ship in _ships:
+		ship.count_as_saved()
+	var oil_left: float = GameState.oil / GameState.balance.tank_size
+	GameState.last_night_result = NightResult.new(_saved_count, _wrecked_count, _coins, oil_left)
+	# Releases sent from now on are not seen, so no finger may stay claimed.
+	_lighthouse.release_fingers()
+	# Stops ships, beam, gauge and touches. The results card keeps running by its own mode.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(RESULTS_SCENE.instantiate())
+
+
+func _build_rocks(night: NightSchedule) -> void:
+	_rock_data = night.rocks
+	for data: RockData in night.rocks:
+		var rock: Rock = ROCK_SCENE.instantiate()
+		_rocks.add_child(rock)
+		rock.setup(data)
+
+
+func _queue_ships(night: NightSchedule) -> void:
+	_pending = night.ships.duplicate()
+	_pending.sort_custom(
+		func(a: ShipSpawn, b: ShipSpawn) -> bool:
+			return a.delay_after_first_s > b.delay_after_first_s
+	)
+
+
+func _spawn_time_s(spawn: ShipSpawn) -> float:
+	return GameState.balance.first_ship_delay_s + spawn.delay_after_first_s
+
+
+func _spawn_ship(spawn: ShipSpawn) -> void:
+	var route: Path2D = Path2D.new()
+	route.curve = spawn.route
+	_routes.add_child(route)
+	var ship: Ship = SHIP_SCENE.instantiate()
+	route.add_child(ship)
+	ship.setup(spawn.ship_type, GameState.balance)
+	ship.passed_safely.connect(_on_ship_passed_safely)
+	ship.wrecked.connect(_on_ship_wrecked)
+	ship.struck_rock.connect(_on_ship_struck_rock)
+	ship.left_route.connect(_on_ship_left_route)
+	_ships.append(ship)
+
+
+func _on_ship_passed_safely(_ship: Ship, reward: int) -> void:
+	_saved_count += 1
+	_coins += reward
+	night_coins_changed.emit(_coins)
+	AudioManager.play_safe_exit()
+
+
+func _on_ship_wrecked(_ship: Ship) -> void:
+	_wrecked_count += 1
+
+
+func _on_ship_struck_rock(_ship: Ship) -> void:
+	AudioManager.play_wreck_hit()
+
+
+func _on_ship_left_route(ship: Ship) -> void:
+	_ships.erase(ship)

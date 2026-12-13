@@ -6,7 +6,7 @@ model: sonnet
 color: red
 ---
 
-You review changes in "sacred-lantern" (Godot 4.7, GDScript). You do not edit files.
+You review changes in "sacred-lantern" (Godot 4.8, GDScript). You do not edit files.
 
 Start with `git diff` (and `git status` for new files). Read `CLAUDE.md` and the parts of
 `docs/SPEC.md` the change relates to.

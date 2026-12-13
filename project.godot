@@ -7,7 +7,8 @@ config_version=5
 
 config/name="sacred-lantern"
 config/description="A cozy game about keeping the light burning."
-config/features=PackedStringArray("4.7", "Mobile")
+run/main_scene="res://scenes/title/night_picker.tscn"
+config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -31,8 +32,19 @@ window/handheld/orientation=1
 
 pointing/emulate_touch_from_mouse=true
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/translations.en.translation", "res://localization/translations.fr.translation")
+locale/fallback="en"
+
+[layer_names]
+
+2d_physics/layer_1="beam"
+2d_physics/layer_2="ships"
+
 [rendering]
 
 renderer/rendering_method="mobile"
-textures/canvas_textures/default_texture_filter=3
+textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=2
 anti_aliasing/quality/msaa_2d=1

@@ -1,0 +1,84 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/night_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scenes/ui/coin_icon.gd" id="2_coin"]
+[ext_resource type="Script" path="res://scenes/ui/oil_gauge.gd" id="3_oil"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+bg_color = Color(0.07, 0.11, 0.2, 0.85)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.95, 0.84, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(1, 0.7, 0.28, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[node name="NightHud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SafeArea" type="MarginContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Coins" type="HBoxContainer" parent="Root/SafeArea"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Icon" type="Control" parent="Root/SafeArea/Coins"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_coin")
+rim_color = Color(0.86, 0.6, 0.22, 1)
+face_color = Color(1, 0.8, 0.36, 1)
+shine_color = Color(1, 0.95, 0.76, 1)
+
+[node name="Amount" type="Label" parent="Root/SafeArea/Coins"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.07, 0.11, 0.2, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 72
+text = "0"
+
+[node name="Oil" type="Control" parent="Root/SafeArea"]
+custom_minimum_size = Vector2(340, 96)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+script = ExtResource("3_oil")
+oil_color = Color(1, 0.7, 0.28, 1)
+empty_color = Color(1, 0.95, 0.84, 1)
+outline_color = Color(0.07, 0.11, 0.2, 1)
+track_style = SubResource("StyleBoxFlat_track")
+fill_style = SubResource("StyleBoxFlat_fill")

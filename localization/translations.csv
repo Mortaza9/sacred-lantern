@@ -7,3 +7,11 @@ UI_REPAIRS,Repairs,Réparations
 UI_MAILBOX,Mailbox,Courrier
 SHIP_FISHING,Fishing boat,Bateau de pêche
 SHIP_CARGO,Cargo ship,Cargo
+NIGHT_DAY1,First night,Première nuit
+NIGHT_HARDER,Busy night,Nuit chargée
+RESULTS_TITLE,Dawn,L'aube
+RESULTS_SAVED,Ships saved: %d,Navires sauvés : %d
+RESULTS_WRECKED,Ships wrecked: %d,Navires échoués : %d
+RESULTS_COINS,Coins: %d,Pièces : %d
+RESULTS_OIL_LEFT,Oil left: %d%%,Huile restante : %d %%
+UI_PLAY_AGAIN,Play again,Rejouer
