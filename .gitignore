@@ -1,0 +1,21 @@
+# Godot generated files
+.godot/
+*.translation
+
+# Builds and exports
+build/
+*.apk
+*.aab
+*.ipa
+
+# Export credentials: never commit signing keys or passwords
+export_credentials.cfg
+*.keystore
+*.jks
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db

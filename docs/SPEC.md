@@ -1,0 +1,152 @@
+# sacred-lantern: condensed spec
+
+This is the working copy of the design spec for development. The full document with
+rationale lives in the "Tiny Lighthouse Keeper: development plan and specs" doc.
+All numbers are starting values: tune them in `data/balance.tres`, not in code.
+
+## Pillars
+
+1. Calm with gentle tension: failure is soft and recoverable, never game over.
+2. Atmosphere first: light, weather, water and sound carry the game.
+3. Short sessions: one day + night cycle fits in 3 to 5 minutes.
+4. Visible progress: every session leaves a mark on the island.
+
+## Night shift (90 seconds)
+
+1. Night starts; lamp lit; first ship after 5 s.
+2. 4 to 8 ships per night (by day number) follow fixed routes from screen edges.
+3. Player drags a finger to aim the beam. Lifting the finger leaves the beam in place.
+   Tap the lamp to switch it on or off.
+4. Night ends after 90 s or when the last ship leaves. Results card: ships saved, coins, damage.
+
+### Beam
+
+| Property | Start | Max (upgraded) |
+| --- | --- | --- |
+| Cone angle | 30 deg | 50 deg |
+| Range | 60% of screen height | 90% |
+| Rotation speed | 180 deg/s, eased | 270 deg/s |
+| Oil use while lit | 1 unit/s | 0.6 units/s |
+| Tank size | 60 units | 120 units |
+
+### Danger
+
+- Each ship has a danger meter 0 to 100.
+- Within 1.5 ship-lengths of a rock AND outside the beam: +25/s.
+- Inside the beam: -40/s, and the ship steers away from nearby rocks.
+- At 100: ship runs aground. No game over: reward lost, crew rows to the island,
+  a grumpy letter arrives next day.
+- Safe exit pays the ship's reward; +20% bonus if danger never passed 50.
+
+### Oil
+
+- Running out turns the lamp off for the rest of the night.
+- Target: most nights end with 10 to 30% of the tank left.
+
+### Difficulty curve (capped at day 25)
+
+| Days | Ships/night | New ship types | New weather |
+| --- | --- | --- | --- |
+| 1-3 | 4 | Fishing boat | Clear |
+| 4-10 | 5-6 | Cargo ship | Rain |
+| 11-20 | 6-7 | Ferry, smuggler | Fog |
+| 21+ | 7-8 | Ghost ship (rare) | Storm |
+
+## Day phase (no timer)
+
+Activities: Shop, Repairs, Mailbox, Island view. Big "Light the lamp" button starts the night.
+
+### Resources
+
+| Resource | Earned by | Spent on |
+| --- | --- | --- |
+| Coins | Ships passing safely | Oil, upgrades, decorations |
+| Oil | Bought: 10 coins per 10 units | Burned at night |
+| Driftwood | After storms and wrecks | Repairs, some upgrades |
+
+### Upgrades (8 upgrades, 16 levels)
+
+| Upgrade | Levels | Effect per level | Cost (coins) |
+| --- | --- | --- | --- |
+| Wider lens | 3 | Cone +7 deg | 80 / 200 / 450 |
+| Brighter flame | 3 | Range +10% | 80 / 200 / 450 |
+| Smooth gears | 2 | Rotation +45 deg/s | 120 / 300 |
+| Larger oil tank | 3 | Tank +20 units | 100 / 250 / 500 |
+| Efficient wick | 2 | Oil use -20% | 150 / 400 |
+| Fog horn | 1 | Tap: slow all ships 5 s, once per night | 350 |
+| Rowboat | 1 | Rescued crews give half reward | 300 + 10 driftwood |
+| Storm shutters | 1 | Halves storm damage | 250 + 15 driftwood |
+
+Repairs: a damaged lens shortens the beam by 15% until fixed.
+
+Island stages by total ships saved: Bare rock (0), Keeper's home (50), Harbour light (150).
+
+### Economy targets
+
+- Good night: 40-80 coins early, 120-200 by day 20.
+- Full upgrade set (~4,000 coins) reached around day 30-35 (~3 hours of play).
+- The player can afford one meaningful purchase almost every day.
+
+## Content
+
+### Ship types
+
+| Ship | From day | Speed | Size | Reward | Rule |
+| --- | --- | --- | --- | --- | --- |
+| Fishing boat | 1 | Slow | Small | 8 | Danger rises 30% slower |
+| Cargo ship | 4 | Slow | Large | 20 | Turns slowly; light it early |
+| Ferry | 11 | Medium | Medium | 15 | Comes in pairs |
+| Smuggler | 14 | Fast | Small | 25 if dark, -10 if lit | Lighting scares it off |
+| Ghost ship | 21 | Medium | Medium | Rare decoration | 1 in 10 foggy nights; visible only in the beam |
+
+### Weather
+
+| Weather | Effect | Frequency after unlock |
+| --- | --- | --- |
+| Clear | Normal, stars | 50% |
+| Rain | Beam range -10% | 25% |
+| Fog | Beam range -30%; rocks hidden until lit | 15% |
+| Storm | Waves push ships off route; 1-2 repairs next day | 10% |
+
+Next night's weather is shown during the day.
+
+### Events (max one per day)
+
+Message in a bottle; seagull steals then returns a coin with a shell; lost rowboat to guide;
+supply boat sale (20% off one item); shooting star wish; stray cat arrives (unlocks pet, once).
+
+### Letters
+
+30 letters, 40-80 words, unlocked by milestones. Threads: fisherman's family, a cargo captain
+who warms up, clues about the previous keeper (resolved around day 40). English and French.
+
+## Screens
+
+Title; Night (oil gauge top left, coins top right, pause; nothing else); Night results;
+Island day hub (Shop, Repairs, Mailbox, Light the lamp); Settings (music, effects, haptics,
+language, colour-blind aid, reduced motion).
+
+Controls: drag = aim; tap lamp / Space = lamp on/off; horn button / H = fog horn; Esc = pause.
+
+## Art and audio
+
+- Smooth vector illustration with soft lighting. No pixel art, no visible pixels.
+- Base 1080 x 1920 portrait; scenes drawn at 2x; Linear Mipmap filtering; MSAA 2D 2x.
+- Palette ~24 colours: deep blues/teals at night, warm amber lamp, soft pastels by day.
+- Cut-out animation (AnimationPlayer, Skeleton2D) for ships, flame, cat.
+- Audio: ambience (waves, wind, rain, gulls), 3-4 music tracks, effects, optional haptics.
+
+## Accessibility
+
+Touch targets >= 48 dp; danger shown by shape and motion, not colour alone; text size option;
+reduced motion option; no time pressure in menus or the day phase.
+
+## Technical budgets
+
+60 fps on a 3 GB RAM Android phone; beam + at most 6 small lights; download < 200 MB;
+cold start < 5 s. Save: `user://save.json`, written at every phase change and on app pause,
+via temp file + rename. Full-game unlock is confirmed with the store on launch.
+
+## Monetization
+
+Free for the first 7 in-game days, then a single 4.99 EUR unlock. No ads, no timers.

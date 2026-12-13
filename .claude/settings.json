@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(godot --headless *)",
+      "Bash(godot --path . *)",
+      "Bash(gdformat *)",
+      "Bash(gdlint *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "deny": [
+      "Edit(/addons/**)",
+      "Edit(/.godot/**)",
+      "Bash(git push *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_gdscript.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+; Engine configuration file.
+; Godot rewrites this file when you change Project Settings; that is expected.
+
+config_version=5
+
+[application]
+
+config/name="sacred-lantern"
+config/description="A cozy game about keeping the light burning."
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://icon.svg"
+
+[autoload]
+
+GameState="*res://scripts/autoload/game_state.gd"
+SaveManager="*res://scripts/autoload/save_manager.gd"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
+Purchases="*res://scripts/autoload/purchases.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=540
+window/size/window_height_override=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/canvas_textures/default_texture_filter=3
+anti_aliasing/quality/msaa_2d=1
