@@ -2,8 +2,8 @@ extends GutTest
 ## Tests for what the real beam does to a ship's danger meter: inside a night, with the lamp
 ## switched or running dry, and at the edges of the cone.
 
-const BALANCE: Balance = preload("res://data/balance.tres")
-const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
+const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const LIGHTHOUSE_SCENE: PackedScene = preload("res://scenes/night/lighthouse.tscn")
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
@@ -15,13 +15,19 @@ const ROCK_POSITION: Vector2 = Vector2(540.0, 680.0)
 ## Wide enough that no ship here leaves it.
 const ENDLESS_VIEW: Rect2 = Rect2(-10000.0, -10000.0, 20000.0, 20000.0)
 
+## The game's own tuning, put back after each test. The night reads GameState.balance.
+var _shipped_balance: Balance
+
 
 func before_each() -> void:
+	_shipped_balance = GameState.balance
+	GameState.balance = BALANCE
 	GameState.from_dict({})
 	GameState.last_night_result = null
 
 
 func after_each() -> void:
+	GameState.balance = _shipped_balance
 	GameState.selected_night = null
 	GameState.last_night_result = null
 	GameState.from_dict({})

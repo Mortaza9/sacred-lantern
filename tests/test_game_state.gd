@@ -72,7 +72,7 @@ func test_a_save_cannot_unlock_the_full_game() -> void:
 
 
 func test_oil_defaults_to_full_tank() -> void:
-	assert_eq(GameState.oil, 75.0)
+	assert_eq(GameState.oil, GameState.balance.tank_size)
 
 
 func test_start_prototype_night_stores_schedule_and_refills_tank() -> void:
@@ -80,5 +80,5 @@ func test_start_prototype_night_stores_schedule_and_refills_tank() -> void:
 	GameState.set_oil(10.0)
 	GameState.start_prototype_night(schedule)
 	assert_same(GameState.selected_night, schedule)
-	assert_eq(GameState.oil, 75.0)
+	assert_eq(GameState.oil, GameState.balance.tank_size)
 	GameState.selected_night = null

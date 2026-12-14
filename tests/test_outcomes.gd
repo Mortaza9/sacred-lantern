@@ -1,11 +1,11 @@
 extends GutTest
 ## Tests for safe exits, wrecks, the night's count of both, and the coin display.
 
-const BALANCE: Balance = preload("res://data/balance.tres")
-const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
+const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
-const CARGO_SHIP: ShipType = preload("res://data/ships/cargo_ship.tres")
+const CARGO_SHIP: ShipType = preload("res://tests/fixtures/cargo_ship.tres")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/night_hud.tscn")
 const DELTA: float = 1.0 / 60.0
 const ROCK_POSITION: Vector2 = Vector2(400.0, 500.0)
@@ -14,8 +14,17 @@ const ROCK_RADIUS: float = 70.0
 ## boat stays within the rock's reach long enough to wreck.
 const DANGER_START: Vector2 = ROCK_POSITION + Vector2(-145.0, 95.0)
 
+## The game's own tuning, put back after each test. The night reads GameState.balance.
+var _shipped_balance: Balance
+
+
+func before_each() -> void:
+	_shipped_balance = GameState.balance
+	GameState.balance = BALANCE
+
 
 func after_each() -> void:
+	GameState.balance = _shipped_balance
 	GameState.selected_night = null
 
 
@@ -94,15 +103,6 @@ func test_bonus_is_lost_by_the_highest_danger_even_after_it_falls_back() -> void
 	assert_eq(ship.get_danger(), 0.0)
 	_sail(ship, 15.0, true, _rocks())
 	assert_signal_emitted_with_parameters(ship, "passed_safely", [ship, 8])
-
-
-func test_shipped_ship_types_match_the_spec_table() -> void:
-	assert_eq(FISHING_BOAT.reward, 8)
-	assert_eq(FISHING_BOAT.first_day, 1)
-	assert_almost_eq(FISHING_BOAT.danger_rate_multiplier, 0.7, 0.0001)
-	assert_eq(CARGO_SHIP.reward, 20)
-	assert_eq(CARGO_SHIP.first_day, 4)
-	assert_eq(CARGO_SHIP.danger_rate_multiplier, 1.0)
 
 
 ## A cargo ship rises 25 a second, so 2 s in the dark is exactly 50.

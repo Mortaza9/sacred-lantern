@@ -2,7 +2,7 @@ extends GutTest
 ## Tests for which finger aims and which one taps the lamp.
 
 const LIGHTHOUSE_SCENE: PackedScene = preload("res://scenes/night/lighthouse.tscn")
-const BALANCE: Balance = preload("res://data/balance.tres")
+const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
 const FIRST: int = 0
 const SECOND: int = 1
 const THIRD: int = 2
@@ -175,14 +175,9 @@ func test_setup_forgets_every_finger() -> void:
 
 
 func test_each_beam_shape_is_built_only_once() -> void:
-	var first: Texture2D = (_beam.get_node("Light") as PointLight2D).texture
-	_lighthouse.setup(BALANCE)
-	assert_same((_beam.get_node("Light") as PointLight2D).texture, first)
-	var wider: Balance = BALANCE.duplicate()
-	wider.beam_angle_deg = BALANCE.beam_angle_deg * 2.0
-	_lighthouse.setup(wider)
-	var wide: Texture2D = (_beam.get_node("Light") as PointLight2D).texture
+	var range_px: float = 1000.0
+	var first: ArrayMesh = BeamMeshBuilder.fan(BALANCE.beam_angle_deg, range_px)
+	assert_same(BeamMeshBuilder.fan(BALANCE.beam_angle_deg, range_px), first)
+	var wide: ArrayMesh = BeamMeshBuilder.fan(BALANCE.beam_angle_deg * 2.0, range_px)
 	assert_ne(wide, first)
-	assert_gt(wide.get_height(), first.get_height())
-	_lighthouse.setup(BALANCE)
-	assert_same((_beam.get_node("Light") as PointLight2D).texture, first)
+	assert_gt(wide.get_aabb().size.z, first.get_aabb().size.z)

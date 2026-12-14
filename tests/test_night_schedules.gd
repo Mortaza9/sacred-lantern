@@ -1,5 +1,7 @@
 extends GutTest
 ## Checks every hand-written night in data/nights against the rules its routes must follow.
+## It runs on the shipped data/balance.tres on purpose: a failure after tuning means the tune
+## broke one of these rules. Change the tune, or agree a SPEC change with the user.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const DAY1_NIGHT: NightSchedule = preload("res://data/nights/night_day1.tres")
@@ -48,9 +50,14 @@ func _lighthouse_outlines() -> Array[PackedVector2Array]:
 	return outlines
 
 
+## Length and width of the hull as it is drawn and as the beam detects it.
+func _drawn(type: ShipType) -> Vector2:
+	return Vector2(type.length_px, type.width_px) * BALANCE.ship_size_scale
+
+
 ## The two ends and the middle of the ship's centre line, which is half a width inside the hull.
 func _spine(at: Transform2D, type: ShipType) -> PackedVector2Array:
-	var reach: Vector2 = at.x * (type.length_px - type.width_px) * 0.5
+	var reach: Vector2 = at.x * (_drawn(type).x - _drawn(type).y) * 0.5
 	return PackedVector2Array([at.origin - reach, at.origin, at.origin + reach])
 
 
@@ -93,8 +100,9 @@ func _offsets() -> Array[float]:
 
 ## Whether each sample of a route shows on a screen, with the ship held at one offset.
 func _visibility(spawn: ShipSpawn, view_size: Vector2, offset: float) -> Array[bool]:
-	var view: Rect2 = NightRules.view_rect(view_size, NightRules.base_size())
-	var reach: float = spawn.ship_type.length_px * 0.5 + BALANCE.ring_padding_px
+	var screen: Rect2 = NightRules.view_rect(view_size, NightRules.base_size())
+	var view: Rect2 = NightRules.view_with_rise(screen, BALANCE.ship_rise_margin_px)
+	var reach: float = _drawn(spawn.ship_type).x * 0.5 + BALANCE.ring_padding_px
 	var shown: Array[bool] = []
 	for at: Transform2D in _samples(spawn.route):
 		shown.append(NightRules.is_in_view(at.origin + at.y * offset, reach, view))
@@ -177,14 +185,17 @@ func test_day1_has_four_ships_and_the_first_comes_after_the_delay() -> void:
 	for spawn: ShipSpawn in DAY1_NIGHT.ships:
 		assert_eq(spawn.ship_type.id, "fishing_boat")
 		first = minf(first, BALANCE.first_ship_delay_s + spawn.delay_after_first_s)
-	assert_eq(first, 5.0)
+	assert_eq(first, BALANCE.first_ship_delay_s)
 
 
 func test_routes_start_and_end_off_every_screen() -> void:
 	for night: NightSchedule in _nights():
 		for i: int in night.ships.size():
 			var spawn: ShipSpawn = night.ships[i]
-			var area: Rect2 = LARGEST_VISIBLE_AREA.grow(spawn.ship_type.length_px * 0.5)
+			var risen: Rect2 = NightRules.view_with_rise(
+				LARGEST_VISIBLE_AREA, BALANCE.ship_rise_margin_px
+			)
+			var area: Rect2 = risen.grow(_drawn(spawn.ship_type).x * 0.5)
 			var route: Curve2D = spawn.route
 			var label: String = "%s ship %d" % [night.id, i]
 			assert_false(area.has_point(route.get_point_position(0)), label + " start")
@@ -205,7 +216,7 @@ func test_no_route_crosses_a_rock_or_the_island() -> void:
 						rock_gap = minf(rock_gap, point.distance_to(rock.position) - rock.radius)
 					for outline: PackedVector2Array in outlines:
 						island_gap = minf(island_gap, _distance_to_outline(point, outline))
-			var half_width: float = spawn.ship_type.width_px * 0.5
+			var half_width: float = _drawn(spawn.ship_type).y * 0.5
 			assert_gt(rock_gap, half_width, "%s ship %d and a rock" % [night.id, i])
 			assert_gt(island_gap, half_width, "%s ship %d and the island" % [night.id, i])
 

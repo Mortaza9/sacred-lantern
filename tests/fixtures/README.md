@@ -1,0 +1,23 @@
+# Test fixtures
+
+Frozen inputs for the logic tests, copied from `data/` on 2026-12-14.
+
+| File | Copy of |
+| --- | --- |
+| `balance.tres` | `data/balance.tres` |
+| `fishing_boat.tres` | `data/ships/fishing_boat.tres` |
+| `cargo_ship.tres` | `data/ships/cargo_ship.tres` |
+
+Logic tests read these instead of `data/`, so tuning the game never changes their results.
+Do not tune these files, and do not update them to follow `data/`: they do not need to match
+`data/` or `docs/SPEC.md`. Change a value here only when a test needs a different input,
+and fix the tests that read it in the same change.
+
+Three kinds of tests read `data/` on purpose:
+
+- `test_spec_values.gd` checks the numbers `docs/SPEC.md` states.
+- Content tests (`test_night_schedules.gd`, `test_night_players.gd`, `test_ship_meshes.gd`)
+  check the shipped nights and ships against the spec's design rules.
+- Invariant tests (`test_sea_projection.gd`) check something that must hold for any values.
+
+A tuning pass that breaks one of these has changed a spec number or broken a design rule.

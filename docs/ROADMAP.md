@@ -21,6 +21,8 @@ See "Milestone 1 prototype" in `docs/SPEC.md` for the rules.
 - [x] `data/balance.tres` holds every number used above (tank 75)
 - [x] Tests: danger meter, oil use, reward bonus
 - [x] Exported Android debug build runs on a real phone
+- [x] Night scene in 3D: tilted camera, ship, cargo, rock and lighthouse models built in code
+- [ ] 3D night checked on a real phone (60 fps, touch, readability)
 
 **Gate:** 5 testers play both nights. Pass if at least 4 ask for or start another night unprompted
 and at most 1 calls aiming frustrating. If not, up to two rework rounds before questioning the concept.

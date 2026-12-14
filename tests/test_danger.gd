@@ -1,10 +1,10 @@
 extends GutTest
 ## Tests for the danger meter, rock avoidance and the danger ring.
 
-const BALANCE: Balance = preload("res://data/balance.tres")
-const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
+const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
-const CARGO_SHIP: ShipType = preload("res://data/ships/cargo_ship.tres")
+const CARGO_SHIP: ShipType = preload("res://tests/fixtures/cargo_ship.tres")
 const DELTA: float = 1.0 / 60.0
 const EPSILON: float = 0.001
 const ROCK_POSITION: Vector2 = Vector2(400.0, 500.0)

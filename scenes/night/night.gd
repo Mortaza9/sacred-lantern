@@ -9,6 +9,8 @@ const ROCK_SCENE: PackedScene = preload("res://scenes/night/rock.tscn")
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
 const RESULTS_SCENE: PackedScene = preload("res://scenes/results/results.tscn")
 
+## Look-only numbers of the 3D night.
+@export var visuals: Visuals = preload("res://data/visuals.tres")
 ## Played when no night has been selected, such as when the game is run straight into this scene.
 @export var default_night: NightSchedule
 
@@ -26,9 +28,11 @@ var _coins: int = 0
 var _over: bool = false
 ## What the screen shows of the play world. Ships that leave it are gone.
 var _view: Rect2
+var _projection: SeaProjection
 ## The tree's Back button behaviour from before this screen, put back on leaving.
 var _quit_on_go_back_before: bool = true
 
+@onready var _world: NightWorld = $World
 @onready var _rocks: Node2D = $Rocks
 @onready var _routes: Node2D = $Routes
 @onready var _lighthouse: Lighthouse = $Lighthouse
@@ -40,12 +44,15 @@ func _ready() -> void:
 	var base_size: Vector2 = NightRules.base_size()
 	_camera.position = base_size * 0.5
 	_lighthouse.position = NightRules.lighthouse_position(GameState.balance, base_size)
-	_lighthouse.setup(GameState.balance)
+	_projection = SeaProjection.new(visuals, base_size)
+	_world.setup(_projection)
+	_lighthouse.setup(GameState.balance, _projection)
 	var night: NightSchedule = _current_night()
 	# Refills the tank, which a loaded save may have left partly empty.
 	GameState.start_prototype_night(night)
 	_build_rocks(night)
 	_queue_ships(night)
+	_build_ship_meshes()
 	night_coins_changed.connect(_hud.set_coins)
 	get_viewport().size_changed.connect(_update_view)
 	_update_view()
@@ -102,7 +109,9 @@ func _current_night() -> NightSchedule:
 
 func _update_view() -> void:
 	var view_size: Vector2 = get_viewport().get_visible_rect().size
-	set_view(NightRules.view_rect(view_size, NightRules.base_size()))
+	_world.fit_view(view_size)
+	var view: Rect2 = NightRules.view_rect(view_size, NightRules.base_size())
+	set_view(NightRules.view_with_rise(view, GameState.balance.ship_rise_margin_px))
 
 
 ## Backwards, as a ship that leaves is erased from the list.
@@ -138,7 +147,7 @@ func _build_rocks(night: NightSchedule) -> void:
 	for data: RockData in night.rocks:
 		var rock: Rock = ROCK_SCENE.instantiate()
 		_rocks.add_child(rock)
-		rock.setup(data)
+		rock.setup(data, _projection)
 
 
 func _queue_ships(night: NightSchedule) -> void:
@@ -147,6 +156,13 @@ func _queue_ships(night: NightSchedule) -> void:
 		func(a: ShipSpawn, b: ShipSpawn) -> bool:
 			return a.delay_after_first_s > b.delay_after_first_s
 	)
+
+
+## Built ahead, so a ship appearing does not stall a frame.
+func _build_ship_meshes() -> void:
+	for spawn: ShipSpawn in _pending:
+		var type: ShipType = spawn.ship_type
+		ShipMeshBuilder.cached(type.look, type.length_px, type.width_px)
 
 
 func _spawn_time_s(spawn: ShipSpawn) -> float:
@@ -159,7 +175,7 @@ func _spawn_ship(spawn: ShipSpawn) -> void:
 	_routes.add_child(route)
 	var ship: Ship = SHIP_SCENE.instantiate()
 	route.add_child(ship)
-	ship.setup(spawn.ship_type, GameState.balance)
+	ship.setup(spawn.ship_type, GameState.balance, _projection)
 	ship.passed_safely.connect(_on_ship_passed_safely)
 	ship.wrecked.connect(_on_ship_wrecked)
 	ship.struck_rock.connect(_on_ship_struck_rock)

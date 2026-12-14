@@ -22,8 +22,11 @@ var _lamp_is_latest: bool = false
 var _press_start: Vector2 = Vector2.ZERO
 var _press_start_ms: int = 0
 
+var _view: LighthouseView
+
 @onready var _beam: Beam = $Beam
-@onready var _lamp_glow: Sprite2D = $LampGlow
+## The island's outline, which the 3D island is built on. Not drawn itself.
+@onready var _island: Polygon2D = $Island
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -39,11 +42,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Prepares the lamp for a new night: on, unlocked, with the beam at its start angle.
-func setup(b: Balance) -> void:
+## Without a projection nothing is drawn.
+func setup(b: Balance, projection: SeaProjection = null) -> void:
 	_balance = b
 	_locked_off = false
 	release_fingers()
-	_beam.setup(b)
+	_beam.setup(b, projection)
+	if projection != null and _view == null:
+		_view = LighthouseView.new()
+		add_child(_view)
+		_view.setup(projection, global_position, _island.polygon)
 	set_lamp_on(true)
 
 
@@ -59,7 +67,8 @@ func set_lamp_on(on: bool) -> void:
 	var changed: bool = on != _lamp_on
 	_lamp_on = on
 	_beam.set_light_on(on)
-	_lamp_glow.visible = on
+	if _view != null:
+		_view.set_lamp_on(on)
 	if changed:
 		lamp_toggled.emit(on)
 

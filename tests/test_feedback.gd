@@ -2,8 +2,8 @@ extends GutTest
 ## Tests for the sounds and vibrations a night asks AudioManager for. What is asked is
 ## checked, not what is heard, so no sound file needs to be there.
 
-const BALANCE: Balance = preload("res://data/balance.tres")
-const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
+const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const DELTA: float = 1.0 / 60.0
 const ROCK_POSITION: Vector2 = Vector2(400.0, 500.0)
@@ -20,9 +20,13 @@ const MISSING_PATH: String = "res://audio/not_there.wav"
 ## Sounds and vibrations asked for since the night was added, in order.
 var _sounds: Array[String] = []
 var _vibrations: Array[int] = []
+## The game's own tuning, put back after each test. The night reads GameState.balance.
+var _shipped_balance: Balance
 
 
 func before_each() -> void:
+	_shipped_balance = GameState.balance
+	GameState.balance = BALANCE
 	GameState.from_dict({})
 	_sounds.clear()
 	_vibrations.clear()
@@ -36,6 +40,7 @@ func after_each() -> void:
 	AudioManager.haptics_enabled = true
 	AudioManager.stop_waves()
 	AudioManager.ambience_player.stream = null
+	GameState.balance = _shipped_balance
 	GameState.selected_night = null
 	GameState.last_night_result = null
 	GameState.from_dict({})

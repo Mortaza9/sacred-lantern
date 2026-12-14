@@ -1,8 +1,8 @@
 extends GutTest
 ## Tests for the rule that a ship is gone once it has left the screen.
 
-const BALANCE: Balance = preload("res://data/balance.tres")
-const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
+const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const DELTA: float = 1.0 / 60.0
 ## A small stand-in for the screen, so ships cross it quickly.
@@ -15,13 +15,19 @@ const ROCK_POSITION: Vector2 = Vector2(200.0, 500.0)
 ## Upstream of the rock and just below it, so a dark fishing boat wrecks.
 const DANGER_START: Vector2 = ROCK_POSITION + Vector2(-145.0, 95.0)
 
+## The game's own tuning, put back after each test. The night reads GameState.balance.
+var _shipped_balance: Balance
+
 
 func before_each() -> void:
+	_shipped_balance = GameState.balance
+	GameState.balance = BALANCE
 	GameState.from_dict({})
 	GameState.last_night_result = null
 
 
 func after_each() -> void:
+	GameState.balance = _shipped_balance
 	GameState.selected_night = null
 	GameState.last_night_result = null
 	GameState.from_dict({})

@@ -78,3 +78,19 @@ func test_night_spawns_ships_on_schedule_whatever_their_order() -> void:
 	assert_eq(spawn_times.size(), 2)
 	assert_almost_eq(spawn_times[0], first_s, STEP_S)
 	assert_almost_eq(spawn_times[1], first_s + 3.0, STEP_S)
+
+
+## What looks lit must count as lit, so the beam detects the hull at the size it is drawn.
+func test_beam_detects_the_hull_at_its_drawn_size() -> void:
+	var bigger: Balance = GameState.balance.duplicate()
+	bigger.ship_size_scale = 1.5
+	var path: Path2D = Path2D.new()
+	path.curve = _route(Vector2.ZERO, Vector2(500.0, 0.0))
+	add_child_autofree(path)
+	var ship: Ship = SHIP_SCENE.instantiate()
+	path.add_child(ship)
+	ship.setup(FISHING_BOAT, bigger)
+	var shape: CollisionShape2D = ship.get_hit_box().get_node("Shape")
+	var hull: CapsuleShape2D = shape.shape
+	assert_almost_eq(hull.height, FISHING_BOAT.length_px * 1.5, 0.001)
+	assert_almost_eq(hull.radius, FISHING_BOAT.width_px * 0.75, 0.001)

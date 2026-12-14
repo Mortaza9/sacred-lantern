@@ -39,13 +39,13 @@ point_count = 4
 
 [sub_resource type="Curve2D" id="Curve2D_south_west"]
 _data = {
-"points": PackedVector2Array(0, 0, 150, 35, -230, 1505, -150, 0, 150, 0, 230, 1595, -90, -130, 80, 115, 500, 1850, -30, -140, 0, 0, 600, 2270)
+"points": PackedVector2Array(0, 0, 150, 35, -230, 1505, -150, 0, 150, 0, 230, 1595, -90, -130, 80, 115, 500, 1850, -30, -140, 0, 0, 600, 2380)
 }
 point_count = 4
 
 [sub_resource type="Curve2D" id="Curve2D_south_east"]
 _data = {
-"points": PackedVector2Array(0, 0, -150, 35, 1320, 1470, 150, 0, -150, 0, 860, 1555, 130, -80, -130, 80, 520, 1720, 80, -160, 0, 0, 200, 2270)
+"points": PackedVector2Array(0, 0, -150, 35, 1320, 1470, 150, 0, -150, 0, 860, 1555, 130, -80, -130, 80, 520, 1720, 80, -160, 0, 0, 200, 2380)
 }
 point_count = 4
 

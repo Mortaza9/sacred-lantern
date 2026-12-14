@@ -13,21 +13,6 @@ signal struck_rock(ship: Ship)
 ## Emitted when the ship is gone, saved or wrecked, just before it is freed.
 signal left_route(ship: Ship)
 
-## Hull outline as fractions of half the length (x, bow is +x) and half the width (y).
-const HULL_SHAPE: PackedVector2Array = [
-	Vector2(1.0, 0.0),
-	Vector2(0.65, -0.65),
-	Vector2(0.2, -1.0),
-	Vector2(-0.75, -0.95),
-	Vector2(-1.0, -0.6),
-	Vector2(-1.0, 0.6),
-	Vector2(-0.75, 0.95),
-	Vector2(0.2, 1.0),
-	Vector2(0.65, 0.65),
-]
-## Where the lantern hangs along the hull, as a fraction of the length. Negative is aft.
-const LANTERN_POS_RATIO: float = -0.2
-
 var _type: ShipType
 var _balance: Balance
 var _route_length: float = 0.0
@@ -45,8 +30,6 @@ var _seen: bool = false
 var _avoided_rock: RockData
 
 @onready var _body: Node2D = $Body
-@onready var _hull: Polygon2D = $Body/Hull
-@onready var _lantern: Sprite2D = $Body/Lantern
 @onready var _hit_box: Area2D = $Body/HitBox
 @onready var _hit_shape: CollisionShape2D = $Body/HitBox/Shape
 @onready var _ring: DangerRing = $Body/DangerRing
@@ -70,17 +53,17 @@ func _physics_process(delta: float) -> void:
 
 
 ## Sizes the ship and starts it sailing from the start of its route.
-## Call after adding it to a Path2D in the tree.
-func setup(type: ShipType, b: Balance) -> void:
+## Call after adding it to a Path2D in the tree. Without a projection nothing is drawn.
+func setup(type: ShipType, b: Balance, projection: SeaProjection = null) -> void:
 	_type = type
 	_balance = b
 	_route_length = (get_parent() as Path2D).curve.get_baked_length()
 	progress = 0.0
-	_build_hull()
 	_build_hit_shape()
-	_lantern.position = Vector2(type.length_px * LANTERN_POS_RATIO, 0.0)
-	_reach_px = type.length_px * 0.5 + b.ring_padding_px
-	_ring.setup(_reach_px, b)
+	_reach_px = type.length_px * b.ship_size_scale * 0.5 + b.ring_padding_px
+	_ring.setup(b)
+	if projection != null:
+		_build_views(projection)
 	set_physics_process(true)
 
 
@@ -171,17 +154,18 @@ func _step_avoidance(delta: float, lit: bool, point: Vector2, near_rock: RockDat
 	)
 
 
-func _build_hull() -> void:
-	var half: Vector2 = Vector2(_type.length_px, _type.width_px) * 0.5
-	var points: PackedVector2Array = PackedVector2Array()
-	for point: Vector2 in HULL_SHAPE:
-		points.append(point * half)
-	_hull.polygon = points
+func _build_views(projection: SeaProjection) -> void:
+	var model: ShipView = ShipView.new()
+	_body.add_child(model)
+	model.setup(projection, _type, _body, _balance.ship_size_scale)
+	var ring: DangerRingView = DangerRingView.new()
+	_body.add_child(ring)
+	ring.setup(projection, _ring, _body, _reach_px, _balance)
 
 
 ## A capsule lying along the hull. Each ship gets its own shape, as sizes differ.
 func _build_hit_shape() -> void:
 	var capsule: CapsuleShape2D = CapsuleShape2D.new()
-	capsule.radius = _type.width_px * 0.5
-	capsule.height = _type.length_px
+	capsule.radius = _type.width_px * _balance.ship_size_scale * 0.5
+	capsule.height = _type.length_px * _balance.ship_size_scale
 	_hit_shape.shape = capsule

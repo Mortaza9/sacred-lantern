@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1_balance")
 lighthouse_pos_ratio = Vector2(0.5, 0.65)
+ship_size_scale = 1.4
+ship_rise_margin_px = 70.0
 night_duration_s = 90.0
 first_ship_delay_s = 5.0
 beam_angle_deg = 30.0

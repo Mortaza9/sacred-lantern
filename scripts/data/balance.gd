@@ -6,6 +6,12 @@ extends Resource
 @export_group("Layout")
 ## Lighthouse position as a fraction of the screen (x, y).
 @export var lighthouse_pos_ratio: Vector2 = Vector2(0.5, 0.65)
+## How much bigger than its type's length and width a ship is drawn, and how much bigger the
+## hull the beam detects. Danger zones still use the type's length, so they do not grow.
+@export var ship_size_scale: float = 1.0
+## How far up the screen the tallest part of any ship is drawn. A ship has only left through
+## the bottom edge once its mast has too.
+@export var ship_rise_margin_px: float = 50.0
 
 @export_group("Night")
 @export var night_duration_s: float = 90.0

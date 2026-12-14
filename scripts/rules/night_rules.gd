@@ -158,6 +158,12 @@ static func view_rect(view_size: Vector2, base_size_px: Vector2) -> Rect2:
 	return Rect2((base_size_px - view_size) * 0.5, view_size)
 
 
+## The view grown downwards, as something tall that has sunk below the bottom edge can still
+## show its top.
+static func view_with_rise(view: Rect2, rise_px: float) -> Rect2:
+	return view.grow_side(SIDE_BOTTOM, rise_px)
+
+
 ## True when something drawn up to reach from centre can show in view.
 static func is_in_view(centre: Vector2, reach: float, view: Rect2) -> bool:
 	return view.grow(reach).has_point(centre)

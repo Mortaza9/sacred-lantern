@@ -2,8 +2,8 @@ extends GutTest
 ## Tests for what one night leaves behind: nothing carries into the next run, and nothing
 ## that is saved or bought changes.
 
-const BALANCE: Balance = preload("res://data/balance.tres")
-const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
+const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const DELTA: float = 1.0 / 60.0
 const CLEAR_START: Vector2 = Vector2(0.0, 1500.0)
@@ -13,6 +13,8 @@ const ENDLESS_VIEW: Rect2 = Rect2(-10000.0, -10000.0, 20000.0, 20000.0)
 const WHOLE_NIGHT_S: float = 8.0
 
 var _unlocked: bool
+## The game's own tuning, put back after each test. The night reads GameState.balance.
+var _shipped_balance: Balance
 
 
 func before_all() -> void:
@@ -20,11 +22,14 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	_shipped_balance = GameState.balance
+	GameState.balance = BALANCE
 	GameState.from_dict({})
 	GameState.last_night_result = null
 
 
 func after_each() -> void:
+	GameState.balance = _shipped_balance
 	GameState.full_game_unlocked = _unlocked
 	GameState.selected_night = null
 	GameState.last_night_result = null

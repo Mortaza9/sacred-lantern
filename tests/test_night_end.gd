@@ -1,8 +1,8 @@
 extends GutTest
 ## Tests for when a night ends, what it counts, what stops with it and the results card.
 
-const BALANCE: Balance = preload("res://data/balance.tres")
-const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
+const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const RESULTS_SCENE: PackedScene = preload("res://scenes/results/results.tscn")
 const DELTA: float = 1.0 / 60.0
@@ -20,6 +20,8 @@ const ENDLESS_VIEW: Rect2 = Rect2(-10000.0, -10000.0, 20000.0, 20000.0)
 const WRECK_BY_S: float = 20.0
 
 var _locale: String
+## The game's own tuning, put back after each test. The night reads GameState.balance.
+var _shipped_balance: Balance
 
 
 func before_all() -> void:
@@ -27,12 +29,15 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	_shipped_balance = GameState.balance
+	GameState.balance = BALANCE
 	GameState.from_dict({})
 	GameState.last_night_result = null
 	TranslationServer.set_locale("en")
 
 
 func after_each() -> void:
+	GameState.balance = _shipped_balance
 	GameState.selected_night = null
 	GameState.last_night_result = null
 	GameState.from_dict({})

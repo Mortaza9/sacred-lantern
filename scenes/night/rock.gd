@@ -1,7 +1,6 @@
 class_name Rock
 extends Node2D
-## A rock in the sea, drawn as a placeholder irregular polygon. The night's darkness leaves
-## it as a faint shape until the beam's light falls on it.
+## A rock in the sea. The night leaves it as a faint shape until the beam's light falls on it.
 
 const POINT_COUNT: int = 14
 ## The closest an outline point comes to the centre, as a fraction of the radius.
@@ -9,13 +8,14 @@ const MIN_RADIUS_RATIO: float = 0.72
 ## How far a point can slide around the outline, as a fraction of the gap between points.
 const ANGLE_JITTER_RATIO: float = 0.3
 
-@onready var _shape: Polygon2D = $Shape
 
-
-## Places and sizes the rock. Call after adding it to the tree.
-func setup(data: RockData) -> void:
+## Places the rock. Call after adding it to the tree. Without a projection nothing is drawn.
+func setup(data: RockData, projection: SeaProjection = null) -> void:
 	position = data.position
-	_shape.polygon = outline(data.radius, hash(data.position))
+	if projection != null:
+		var view: RockView = RockView.new()
+		add_child(view)
+		view.setup(projection, data, outline(data.radius, hash(data.position)))
 
 
 ## An irregular outline that stays within the radius. The same seed gives the same shape,

@@ -1,32 +1,18 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/night/lighthouse.gd" id="1_lighthouse"]
 [ext_resource type="Script" path="res://scenes/night/beam.gd" id="2_beam"]
-
-[sub_resource type="Gradient" id="Gradient_glow"]
-offsets = PackedFloat32Array(0, 0.12, 0.4, 1)
-colors = PackedColorArray(1, 0.86, 0.55, 1, 1, 0.7, 0.28, 0.9, 1, 0.56, 0.16, 0.3, 1, 0.5, 0.12, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
-gradient = SubResource("Gradient_glow")
-width = 384
-height = 384
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_glow"]
-blend_mode = 1
-light_mode = 1
 
 [node name="Lighthouse" type="Node2D"]
 script = ExtResource("1_lighthouse")
 
 [node name="Island" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.66, 0.62, 0.56, 1)
 polygon = PackedVector2Array(-190, 176, -158, 128, -92, 112, -30, 126, 48, 108, 130, 124, 184, 164, 168, 214, 104, 244, 14, 256, -86, 246, -162, 220)
 
 [node name="Tower" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.95, 0.9, 0.82, 1)
 polygon = PackedVector2Array(-34, 12, -18, -34, 0, -44, 18, -34, 34, 12, 56, 172, 30, 182, 0, 186, -30, 182, -56, 172)
 
@@ -39,11 +25,3 @@ collision_mask = 2
 monitorable = false
 
 [node name="Shape" type="CollisionPolygon2D" parent="Beam/Cone"]
-
-[node name="Light" type="PointLight2D" parent="Beam"]
-color = Color(1, 0.84, 0.52, 1)
-energy = 1.3
-
-[node name="LampGlow" type="Sprite2D" parent="."]
-material = SubResource("CanvasItemMaterial_glow")
-texture = SubResource("GradientTexture2D_glow")

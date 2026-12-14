@@ -7,6 +7,9 @@ extends GutTest
 ## inside the cone. It does not capture finger aim error, the tap on the lamp, the Area2D
 ## overlap (which lights a hull a little more generously than its centre), noticing a
 ## danger late beyond REACTION_S, or a player who holds the beam somewhere useless.
+##
+## It runs on the shipped data on purpose: a failure after tuning means the tune broke a
+## SPEC rule for the prototype nights. Change the tune, or agree a SPEC change with the user.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const DAY1_NIGHT: NightSchedule = preload("res://data/nights/night_day1.tres")
@@ -257,4 +260,4 @@ func test_a_few_seconds_of_light_get_every_ship_past_its_rock() -> void:
 		gut.p("%s: past its rock with %.1f s of light" % [spawn.ship_type.id, lit_s])
 		assert_between(lit_s, DELTA, MOST_LIGHT_S)
 		assert_false(sailing.ship.is_wrecked())
-		assert_gt(closest, spawn.ship_type.width_px * 0.5)
+		assert_gt(closest, spawn.ship_type.width_px * BALANCE.ship_size_scale * 0.5)

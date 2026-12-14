@@ -38,7 +38,9 @@ func start(
 	_start_angle = _ship_angle + body.rotation
 	var carry_px: float = type.speed * b.wreck_veer_duration_s * 0.5
 	_control = _start + Vector2.from_angle(_start_angle) * carry_px
-	_rest = NightRules.wreck_rest_point(_start, rock, type.length_px, b)
+	# The drawn length, so the bow sits on the rock as it looks.
+	var length_px: float = type.length_px * b.ship_size_scale
+	_rest = NightRules.wreck_rest_point(_start, rock, length_px, b)
 	_rest_angle = _rest.angle_to_point(rock.position)
 	_ring.burst(0.0)
 
