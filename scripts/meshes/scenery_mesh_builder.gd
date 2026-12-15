@@ -6,50 +6,123 @@ const TOWER_SIDES: int = 12
 const TOWER_STRIPES: int = 5
 ## Turns the cottage so a gable shows.
 const COTTAGE_YAW: float = 0.55
+## The rings of a crag above its waterline: (reach compared with the outline, height compared
+## with the crag's, how much that height varies from point to point).
+const CRAG_LEVELS: Array[Vector3] = [
+	Vector3(0.92, 0.3, 0.35), Vector3(0.72, 0.6, 0.25), Vector3(0.42, 0.8, 0.15)
+]
+## How much each ring point's reach varies, so no ring is a neat copy of the outline.
+const CRAG_JITTER: float = 0.1
+## The least a ring point rises above the one below it, compared with the crag's height.
+const CRAG_MIN_STEP: float = 0.08
+## How flat a face must be (the up part of its normal) to grow grass.
+const CRAG_GRASS_SLOPE: float = 0.8
 
 
-## A faceted rock whose waterline is exactly the outline: the shape the rules use.
+## A craggy rock whose waterline is exactly the outline: the shape the rules use.
 static func rock(
-	outline: PackedVector2Array, height_px: float, shape_seed: int, color: Color
+	outline: PackedVector2Array, height_px: float, shape_seed: int, look: Visuals
 ) -> ArrayMesh:
-	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = shape_seed
 	var st: SurfaceTool = MeshKit.surface()
-	var middle: PackedVector3Array = PackedVector3Array()
-	for point: Vector2 in outline:
-		var reach: float = random.randf_range(0.5, 0.72)
-		var up: float = height_px * random.randf_range(0.4, 0.7)
-		middle.append(Vector3(point.x * reach, up, point.y * reach))
-	var peak: Vector3 = Vector3(
-		random.randf_range(-0.1, 0.1) * height_px,
-		height_px,
-		random.randf_range(-0.1, 0.1) * height_px
-	)
-	for i: int in outline.size():
-		var next: int = (i + 1) % outline.size()
-		var a: Vector3 = Vector3(outline[i].x, -4.0, outline[i].y)
-		var b: Vector3 = Vector3(outline[next].x, -4.0, outline[next].y)
-		var out: Vector3 = Vector3(a.x + b.x, 0.0, a.z + b.z) + Vector3.UP
-		var shade: Color = color.darkened(random.randf_range(0.0, 0.25))
-		MeshKit.add_triangle(st, a, b, middle[next], shade, out)
-		MeshKit.add_triangle(st, a, middle[next], middle[i], shade.darkened(0.08), out)
-		MeshKit.add_triangle(st, middle[i], middle[next], peak, shade.lightened(0.1), out)
+	_add_crag(st, outline, height_px, shape_seed, look, false)
 	return MeshKit.commit([st], [NightMaterials.painted()])
 
 
-## A flat band around an outline, for the foam. UV.x is 0 at the outline and 1 outside.
+## Uneven rings of stone that narrow as they rise, closed by jagged tops. The bottom ring is
+## the outline, just under the water. With grass, the flatter faces up top are green.
+static func _add_crag(
+	st: SurfaceTool,
+	outline: PackedVector2Array,
+	height_px: float,
+	shape_seed: int,
+	look: Visuals,
+	grass: bool
+) -> void:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = shape_seed
+	var rings: Array[PackedVector3Array] = [PackedVector3Array()]
+	for point: Vector2 in outline:
+		rings[0].append(Vector3(point.x, -4.0, point.y))
+	for level: Vector3 in CRAG_LEVELS:
+		var ring: PackedVector3Array = PackedVector3Array()
+		var below: PackedVector3Array = rings[rings.size() - 1]
+		for i: int in outline.size():
+			var reach: float = level.x * random.randf_range(1.0 - CRAG_JITTER, 1.0 + CRAG_JITTER)
+			var up: float = height_px * level.y * random.randf_range(1.0 - level.z, 1.0 + level.z)
+			# Always above the ring below, or a face would fold over and show its back.
+			up = maxf(up, below[i].y + height_px * CRAG_MIN_STEP)
+			ring.append(Vector3(outline[i].x * reach, up, outline[i].y * reach))
+		rings.append(ring)
+	# A few points of the top ring pushed up into peaks, before any face is built on them, so
+	# the sides and the top meet.
+	var last: PackedVector3Array = rings.pop_back()
+	for n: int in random.randi_range(1, 3):
+		var at: int = random.randi() % last.size()
+		last[at].y = maxf(last[at].y, height_px * random.randf_range(0.85, 1.0))
+	rings.append(last)
+	for r: int in rings.size() - 1:
+		for i: int in outline.size():
+			var next: int = (i + 1) % outline.size()
+			var a: Vector3 = rings[r][i]
+			var b: Vector3 = rings[r][next]
+			var c: Vector3 = rings[r + 1][next]
+			var d: Vector3 = rings[r + 1][i]
+			_add_stone(st, [a, b, c], _away(a, b, c), height_px, random, look, grass)
+			_add_stone(st, [a, c, d], _away(a, c, d), height_px, random, look, grass)
+	# The top: a summit off the middle, rather than one neat cone.
+	var summit: Vector3 = last[random.randi() % last.size()] * 0.3
+	summit.y = height_px * random.randf_range(0.9, 1.05)
+	for i: int in last.size():
+		var next: int = (i + 1) % last.size()
+		_add_stone(st, [last[i], last[next], summit], Vector3.UP, height_px, random, look, grass)
+
+
+## Away from the crag's middle at a side face's own centre, and a little up.
+static func _away(a: Vector3, b: Vector3, c: Vector3) -> Vector3:
+	var middle: Vector3 = (a + b + c) / 3.0
+	return Vector3(middle.x, 0.0, middle.z).normalized() + Vector3.UP * 0.3
+
+
+## One face of stone: dark and wet low down, lighter up high, a little different each time.
+## Faces that look at the sky catch more light; with grass, the flattest are green.
+static func _add_stone(
+	st: SurfaceTool,
+	corners: Array[Vector3],
+	outward: Vector3,
+	height_px: float,
+	random: RandomNumberGenerator,
+	look: Visuals,
+	grass: bool
+) -> void:
+	var a: Vector3 = corners[0]
+	var b: Vector3 = corners[1]
+	var c: Vector3 = corners[2]
+	var middle_y: float = (a.y + b.y + c.y) / 3.0
+	var up: float = absf((c - a).cross(b - a).normalized().y)
+	var shade: Color = look.rock_wet_color.lerp(
+		look.rock_color, smoothstep(0.0, 0.45, middle_y / maxf(height_px, 1.0))
+	)
+	if grass and up > CRAG_GRASS_SLOPE and middle_y > height_px * 0.4:
+		shade = look.island_top_color
+	shade = shade.darkened(random.randf_range(0.0, 0.18)).lightened(up * 0.12)
+	MeshKit.add_triangle(st, a, b, c, shade, outward)
+
+
+## A flat band around an outline, for the foam. UV.x is 0 at the outline and 1 outside;
+## UV2 is the outline point the vertex grows from, so the surf knows where its shore is.
 static func band(outline: PackedVector2Array, width_ratio: float) -> ArrayMesh:
 	var st: SurfaceTool = MeshKit.surface()
 	for i: int in outline.size():
 		var a: Vector2 = outline[i]
 		var b: Vector2 = outline[(i + 1) % outline.size()]
-		var corners: Array[Vector2] = [a, b, b * (1.0 + width_ratio), a, b * (1.0 + width_ratio)]
-		corners.append(a * (1.0 + width_ratio))
+		var shore: Array[Vector2] = [a, b, b, a, b, a]
 		var outer: Array[float] = [0.0, 0.0, 1.0, 0.0, 1.0, 1.0]
-		for n: int in corners.size():
+		for n: int in shore.size():
+			var corner: Vector2 = shore[n] * (1.0 + width_ratio * outer[n])
 			st.set_uv(Vector2(outer[n], 0.0))
+			st.set_uv2(shore[n])
 			st.set_normal(Vector3.UP)
-			st.add_vertex(Vector3(corners[n].x, 0.0, corners[n].y))
+			st.add_vertex(Vector3(corner.x, 0.0, corner.y))
 	return st.commit()
 
 
@@ -64,8 +137,9 @@ static func bands(
 	return st.commit()
 
 
-## A small wild island with a grassy top, and its rocks around it. outline is around the
-## island's centre; each rock outline is around its own centre, moved by its offset.
+## A small wild island, a craggy hill with grass on its flatter tops, and its rocks around
+## it. outline is around the island's centre; each rock outline is around its own centre,
+## moved by its offset.
 static func wild_island(
 	outline: PackedVector2Array,
 	rock_outlines: Array[PackedVector2Array],
@@ -74,29 +148,40 @@ static func wild_island(
 	look: Visuals
 ) -> ArrayMesh:
 	var paint: SurfaceTool = MeshKit.surface()
-	var land: SurfaceTool = MeshKit.surface()
-	_add_land(land, outline, look)
-	paint.append_from(land.commit(), 0, Transform3D.IDENTITY)
+	_add_crag(paint, outline, look.wild_island_height_px, shape_seed, look, true)
 	for i: int in rock_outlines.size():
 		var radius: float = 0.0
 		for point: Vector2 in rock_outlines[i]:
 			radius = maxf(radius, point.length())
 		var height: float = radius * look.rock_height_ratio
-		var stone: ArrayMesh = rock(rock_outlines[i], height, shape_seed + i, look.rock_color)
+		var stone: ArrayMesh = rock(rock_outlines[i], height, shape_seed + i + 1, look)
 		paint.append_from(stone, 0, Transform3D(Basis.IDENTITY, _flat(rock_offsets[i])))
 	return MeshKit.commit([paint], [NightMaterials.painted()])
+
+
+## The average of an outline's points.
+static func middle_of(outline: PackedVector2Array) -> Vector2:
+	var middle: Vector2 = Vector2.ZERO
+	for point: Vector2 in outline:
+		middle += point / float(outline.size())
+	return middle
+
+
+## The outline moved so that its middle is at the origin.
+static func around_middle(outline: PackedVector2Array) -> PackedVector2Array:
+	var middle: Vector2 = middle_of(outline)
+	var around: PackedVector2Array = PackedVector2Array()
+	for point: Vector2 in outline:
+		around.append(point - middle)
+	return around
 
 
 ## The island under the lighthouse, with the keeper's cottage. outline is around the lamp.
 static func island(outline: PackedVector2Array, look: Visuals) -> ArrayMesh:
 	var paint: SurfaceTool = MeshKit.surface()
 	var glow: SurfaceTool = MeshKit.surface()
-	var middle: Vector2 = Vector2.ZERO
-	for point: Vector2 in outline:
-		middle += point / float(outline.size())
-	var around: PackedVector2Array = PackedVector2Array()
-	for point: Vector2 in outline:
-		around.append(point - middle)
+	var middle: Vector2 = middle_of(outline)
+	var around: PackedVector2Array = around_middle(outline)
 	var top: float = look.island_height_px
 	var shift: Transform3D = Transform3D(Basis.IDENTITY, Vector3(middle.x, 0.0, middle.y))
 	var land: SurfaceTool = MeshKit.surface()

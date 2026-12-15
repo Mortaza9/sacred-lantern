@@ -54,7 +54,7 @@ func _add_night_with_ship_by_a_rock() -> Node2D:
 	var night: Node2D = NIGHT_SCENE.instantiate()
 	add_child_autofree(night)
 	night.set_physics_process(false)
-	night.set_view(ENDLESS_VIEW)
+	night.set_view(NightRules.rect_view(ENDLESS_VIEW))
 	_lamp(night).set_lamp_on(false)
 	night._elapsed_s = BALANCE.first_ship_delay_s
 	night._physics_process(0.0)

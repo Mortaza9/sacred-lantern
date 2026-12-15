@@ -63,6 +63,8 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
 - [ ] French translation
 - [ ] Accessibility options
 - [ ] Performance: 60 fps on a low-end phone
+- [ ] Tablets: own framing for the perspective night, or wider routes (on 3:4 the view reaches
+  past where routes start, and very wide screens run past the sea and sky)
 - [ ] In-app purchase: free trial + unlock + restore
 - [ ] Store pages, privacy policy, ratings
 - [ ] Google Play closed test and TestFlight beta

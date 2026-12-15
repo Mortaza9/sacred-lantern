@@ -73,7 +73,7 @@ func _add_night(spawns: Array[ShipSpawn]) -> Node2D:
 	var night: Node2D = NIGHT_SCENE.instantiate()
 	add_child_autofree(night)
 	night.set_physics_process(false)
-	night.set_view(ENDLESS_VIEW)
+	night.set_view(NightRules.rect_view(ENDLESS_VIEW))
 	night.get_node("Lighthouse").set_lamp_on(false)
 	return night
 

@@ -22,6 +22,14 @@ func test_night_shift_matches_spec() -> void:
 	_assert_spec(SHIPPED.first_ship_delay_s, 5.0, "first ship after 5 s")
 
 
+func test_lighthouse_sits_where_spec_says() -> void:
+	var base: Vector2 = NightRules.base_size()
+	var lamp: Vector2 = NightRules.lighthouse_position(SHIPPED, base)
+	var row: float = NightCamera.fit(base, base, SHIPPED).plane_to_screen(lamp).y / base.y
+	# "About" 65%: the perspective camera puts the lamp a little off the exact share.
+	assert_almost_eq(row, 0.65, 0.02, "SPEC: the lighthouse is about 65% of the way down")
+
+
 func test_beam_matches_spec() -> void:
 	_assert_spec(SHIPPED.beam_angle_deg, 30.0, "Beam: cone angle starts at 30 deg")
 	_assert_spec(SHIPPED.beam_range_ratio, 0.6, "Beam: range starts at 60% of screen height")

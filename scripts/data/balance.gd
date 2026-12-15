@@ -13,6 +13,19 @@ extends Resource
 ## the bottom edge once its mast has too.
 @export var ship_rise_margin_px: float = 50.0
 
+@export_group("Night camera")
+## The night is seen by a perspective camera behind the lighthouse (see NightCamera). These set
+## what each screen shows, so when ships leave it: they are gameplay numbers.
+## How far the camera looks down from level.
+@export var camera_pitch_deg: float = 37.0
+## Vertical field of view on a base-size screen.
+@export var camera_fov_deg: float = 16.0
+## How much deeper the 3D sea is than the play world, so a low camera can still frame it.
+@export var camera_depth_stretch: float = 1.6
+## Play world y of the horizon. Beyond it is sky: nothing there shows, so even the highest
+## rock, its surf and every route must stay below it (tests/test_night_schedules.gd).
+@export var horizon_px: float = 75.0
+
 @export_group("Night")
 @export var night_duration_s: float = 90.0
 @export var first_ship_delay_s: float = 5.0

@@ -26,7 +26,7 @@ func before_each() -> void:
 
 
 func _screen(offset: Vector2) -> Vector2:
-	return _lighthouse.get_global_transform_with_canvas() * offset
+	return _lighthouse.screen_point(offset)
 
 
 func _touch(index: int, offset: Vector2, pressed: bool, canceled: bool = false) -> void:

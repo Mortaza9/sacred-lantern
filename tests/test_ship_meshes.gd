@@ -33,11 +33,14 @@ func test_models_fit_the_hull_the_rules_use() -> void:
 		assert_lte(maxf(-box.position.z, box.end.z), type.width_px * 0.5 * OVERHANG, type.id)
 
 
+## A ship counts as gone through the bottom edge only once its mast can no longer show.
 func test_nothing_stands_taller_than_the_leaving_rule_allows() -> void:
-	var projection: SeaProjection = SeaProjection.new(VISUALS, NightRules.base_size())
-	for type: ShipType in _types():
-		var top: float = _mesh(type).get_aabb().end.y * BALANCE.ship_size_scale
-		assert_lte(projection.rise_px(top), BALANCE.ship_rise_margin_px, type.id)
+	for view_size: Vector2 in [Vector2(1080, 1920), Vector2(1080, 2520), Vector2(1440, 1920)]:
+		var camera: NightCamera = NightCamera.fit(view_size, NightRules.base_size(), BALANCE)
+		for type: ShipType in _types():
+			var top: float = _mesh(type).get_aabb().end.y * BALANCE.ship_size_scale
+			var rise: float = camera.rise_past_bottom_px(top)
+			assert_lte(rise, BALANCE.ship_rise_margin_px, "%s %s" % [type.id, view_size])
 
 
 func test_every_ship_shows_a_lantern() -> void:

@@ -45,7 +45,7 @@ class Sailing:
 class Run:
 	var night: NightSchedule
 	var obstacles: Array[RockData] = []
-	var view: Rect2
+	var view: PackedVector2Array
 	var at_sea: Array[Sailing] = []
 	var spawned: Array[int] = []
 	var target: Sailing
@@ -59,6 +59,12 @@ class Run:
 	var wrecks: Dictionary = {}
 
 
+## What a screen of this size shows, grown for tall ships sinking past its bottom edge.
+func _screen(view_size: Vector2) -> PackedVector2Array:
+	var camera: NightCamera = NightCamera.fit(view_size, NightRules.base_size(), BALANCE)
+	return NightRules.view_with_rise(camera.view_polygon(), BALANCE.ship_rise_margin_px)
+
+
 ## Plays a night. dark_s is how the player treats the lamp: NEVER_OFF leaves it on, 0 lights
 ## it only while a ship is at risk, and above 0 keeps it off for that long at the start and
 ## then on for good.
@@ -68,7 +74,7 @@ func _play(
 	var run: Run = Run.new()
 	run.night = night
 	run.obstacles = _obstacles(night, layout_seed)
-	run.view = NightRules.view_rect(view_size, NightRules.base_size())
+	run.view = _screen(view_size)
 	run.oil = BALANCE.tank_size
 	run.beam_angle = deg_to_rad(BALANCE.beam_start_angle_deg)
 	var only_at_risk: bool = is_zero_approx(dark_s)

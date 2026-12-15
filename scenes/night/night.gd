@@ -1,6 +1,7 @@
 extends Node2D
 ## Night shift screen. The play world has a fixed size (the base resolution) on every
-## phone: the camera keeps it centred and any extra screen space only shows more sea.
+## phone. A perspective camera behind the lighthouse shows it out to the horizon, with sky
+## above (see NightCamera); a taller or wider screen shows more around the same middle.
 
 ## The coins earned this night changed. They are not added to GameState.
 signal night_coins_changed(coins: int)
@@ -27,8 +28,8 @@ var _saved_count: int = 0
 var _wrecked_count: int = 0
 var _coins: int = 0
 var _over: bool = false
-## What the screen shows of the play world. Ships that leave it are gone.
-var _view: Rect2
+## What the screen shows of the play world, as a polygon. Ships that leave it are gone.
+var _view: PackedVector2Array
 var _projection: SeaProjection
 ## The tree's Back button behaviour from before this screen, put back on leaving.
 var _quit_on_go_back_before: bool = true
@@ -37,16 +38,14 @@ var _quit_on_go_back_before: bool = true
 @onready var _islands: Node2D = $Islands
 @onready var _routes: Node2D = $Routes
 @onready var _lighthouse: Lighthouse = $Lighthouse
-@onready var _camera: Camera2D = $Camera
 @onready var _hud: NightHud = $Hud
 
 
 func _ready() -> void:
 	var base_size: Vector2 = NightRules.base_size()
-	_camera.position = base_size * 0.5
 	_lighthouse.position = NightRules.lighthouse_position(GameState.balance, base_size)
-	_projection = SeaProjection.new(visuals, base_size)
-	_world.setup(_projection)
+	_projection = SeaProjection.new(visuals, base_size, GameState.balance.camera_depth_stretch)
+	_world.setup(_projection, GameState.balance.horizon_px)
 	_lighthouse.setup(GameState.balance, _projection)
 	var night: NightSchedule = _current_night()
 	# Refills the tank, which a loaded save may have left partly empty.
@@ -90,7 +89,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## The screen sets this itself, again whenever its size changes.
-func set_view(view: Rect2) -> void:
+func set_view(view: PackedVector2Array) -> void:
 	_view = view
 
 
@@ -112,9 +111,11 @@ func _current_night() -> NightSchedule:
 
 func _update_view() -> void:
 	var view_size: Vector2 = get_viewport().get_visible_rect().size
-	_world.fit_view(view_size)
-	var view: Rect2 = NightRules.view_rect(view_size, NightRules.base_size())
-	set_view(NightRules.view_with_rise(view, GameState.balance.ship_rise_margin_px))
+	var camera: NightCamera = NightCamera.fit(view_size, NightRules.base_size(), GameState.balance)
+	_world.fit_view(camera)
+	_lighthouse.set_camera(camera)
+	var rise: float = GameState.balance.ship_rise_margin_px
+	set_view(NightRules.view_with_rise(camera.view_polygon(), rise))
 
 
 ## Backwards, as a ship that leaves is erased from the list.

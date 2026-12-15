@@ -48,10 +48,22 @@ static func glow_quad(color: Color, size: float) -> MeshInstance3D:
 	return instance
 
 
-## The surf around islands and rocks, shared by all of them. The colour is read once.
-static func foam(color: Color) -> ShaderMaterial:
+## The surf around islands and rocks, shared by all of them. Its settings are read once.
+static func foam(projection: SeaProjection) -> ShaderMaterial:
 	if _foam == null:
+		var look: Visuals = projection.visuals
 		_foam = ShaderMaterial.new()
 		_foam.shader = FOAM_SHADER
-		_foam.set_shader_parameter("color", color)
+		_foam.set_shader_parameter("color", look.foam_color)
+		_foam.set_shader_parameter("width_ratio", look.foam_width_ratio)
+		set_swell(_foam, projection)
 	return _foam
+
+
+## Gives a sea or surf material the shared swell, so the surf breaks as the crests arrive.
+static func set_swell(material: ShaderMaterial, projection: SeaProjection) -> void:
+	var look: Visuals = projection.visuals
+	material.set_shader_parameter("px_per_unit", projection.px_per_unit())
+	material.set_shader_parameter("wave_direction", look.wave_direction.normalized())
+	material.set_shader_parameter("wave_length", look.wave_length_px)
+	material.set_shader_parameter("wave_speed", look.wave_speed)

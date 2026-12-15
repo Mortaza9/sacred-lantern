@@ -24,6 +24,6 @@ func setup(projection: SeaProjection, data: IslandData) -> void:
 	var foam: MeshInstance3D = MeshInstance3D.new()
 	foam.name = "Foam"
 	foam.mesh = SceneryMeshBuilder.bands(outlines, all_offsets, look.foam_width_ratio)
-	foam.material_override = NightMaterials.foam(look.foam_color)
+	foam.material_override = NightMaterials.foam(projection)
 	foam.position.y = look.wave_height_px * 1.5
 	add_child(foam)

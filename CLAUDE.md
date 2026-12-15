@@ -9,7 +9,8 @@ Engine: Godot 4.8, language: GDScript (statically typed).
 
 ## Commands
 
-- Run every check (format, lint, import, compile, tests): `tools/check.sh`
+- Run every check (format, lint, import, compile, tests), then build the debug APK into
+  Downloads: `tools/check.sh` (`SKIP_APK=1` to skip the APK)
 - Open the editor: `godot --path . --editor`
 - Run the game: `godot --path .`
 - Re-import assets (headless): `godot --headless --path . --import`
@@ -58,11 +59,14 @@ docs/                                     SPEC, ROADMAP, STORY, PLAYTESTS
 
 ## Graphics rules (smooth, never pixelated)
 
-- The night is 3D: an orthographic tilted `Camera3D`. The simulation stays 2D in play world
-  pixels and draws nothing; `*_view.gd` nodes draw it through `SeaProjection`.
+- The night is 3D: a fixed perspective `Camera3D` behind the lighthouse, looking out to a
+  horizon with sky above. `NightCamera` (pure maths) says what each screen shows and turns
+  touches into sea points. The simulation stays 2D in play world pixels and draws nothing;
+  `*_view.gd` nodes draw it through `SeaProjection`.
 - Models are built in code (`scripts/meshes/`); ship designs are `ShipLook` resources.
-- Look-only numbers (colours, light energy, camera tilt) live in `data/visuals.tres`
-  (class `Visuals`). Anything that changes play stays in `data/balance.tres`.
+- Look-only numbers (colours, light energy, sky) live in `data/visuals.tres`
+  (class `Visuals`). Anything that changes play stays in `data/balance.tres`, including the
+  camera's pitch, field of view, depth stretch and horizon, as they decide when ships leave.
   Rule of thumb: if changing a number can change an outcome (saved, wrecked, coins, oil), it
   is `Balance`. A few older display numbers (danger ring sizes) still sit in `Balance`; moving
   them is fine within a task that touches them.

@@ -81,7 +81,7 @@ func step_night(delta: float, lit: bool, rocks: Array[RockData]) -> void:
 
 ## Saves and removes a ship that has been in view and has now wholly left it. view is what
 ## the screen shows of the play world. A wreck stays until it has faded.
-func step_view(view: Rect2) -> void:
+func step_view(view: PackedVector2Array) -> void:
 	if _wrecked or _saved:
 		return
 	if NightRules.is_in_view(transform * _body.position, _reach_px, view):

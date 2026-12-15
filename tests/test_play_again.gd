@@ -52,7 +52,7 @@ func _add_night() -> Node2D:
 	var night: Node2D = NIGHT_SCENE.instantiate()
 	add_child_autofree(night)
 	night.set_physics_process(false)
-	night.set_view(ENDLESS_VIEW)
+	night.set_view(NightRules.rect_view(ENDLESS_VIEW))
 	return night
 
 
@@ -141,7 +141,7 @@ func _save_text() -> String:
 func _finger(lighthouse: Lighthouse, index: int, offset: Vector2, pressed: bool) -> void:
 	var event: InputEventScreenTouch = InputEventScreenTouch.new()
 	event.index = index
-	event.position = lighthouse.get_global_transform_with_canvas() * offset
+	event.position = lighthouse.screen_point(offset)
 	event.pressed = pressed
 	lighthouse._unhandled_input(event)
 

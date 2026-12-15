@@ -167,18 +167,34 @@ static func cone_polygon(angle_deg: float, range_px: float, segments: int) -> Pa
 	return points
 
 
-## What a screen shows of the play world. The camera keeps the world centred, and view_size
-## is the viewport's size in world pixels.
-static func view_rect(view_size: Vector2, base_size_px: Vector2) -> Rect2:
-	return Rect2((base_size_px - view_size) * 0.5, view_size)
+## A rectangle of the play world as a view polygon, for views that are not a screen's.
+static func rect_view(rect: Rect2) -> PackedVector2Array:
+	return PackedVector2Array(
+		[
+			rect.position,
+			Vector2(rect.end.x, rect.position.y),
+			rect.end,
+			Vector2(rect.position.x, rect.end.y)
+		]
+	)
 
 
 ## The view grown downwards, as something tall that has sunk below the bottom edge can still
-## show its top.
-static func view_with_rise(view: Rect2, rise_px: float) -> Rect2:
-	return view.grow_side(SIDE_BOTTOM, rise_px)
+## show its top. The view's last two corners are its bottom edge (see NightCamera).
+static func view_with_rise(view: PackedVector2Array, rise_px: float) -> PackedVector2Array:
+	var risen: PackedVector2Array = view.duplicate()
+	risen[2].y += rise_px
+	risen[3].y += rise_px
+	return risen
 
 
 ## True when something drawn up to reach from centre can show in view.
-static func is_in_view(centre: Vector2, reach: float, view: Rect2) -> bool:
-	return view.grow(reach).has_point(centre)
+static func is_in_view(centre: Vector2, reach: float, view: PackedVector2Array) -> bool:
+	if Geometry2D.is_point_in_polygon(centre, view):
+		return true
+	for i: int in view.size():
+		var a: Vector2 = view[i]
+		var b: Vector2 = view[(i + 1) % view.size()]
+		if Geometry2D.get_closest_point_to_segment(centre, a, b).distance_to(centre) <= reach:
+			return true
+	return false

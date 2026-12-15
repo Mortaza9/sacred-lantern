@@ -177,8 +177,9 @@ Controls: drag = aim; tap lamp / Space = lamp on/off; horn button / H = fog horn
 
 ## Art and audio
 
-- Night: low-poly 3D with faceted shapes and soft lighting, seen by a fixed tilted orthographic
-  camera. Ships, cargo, rocks and lighthouse are built in code.
+- Night: low-poly 3D with faceted shapes and soft lighting, seen by a fixed perspective camera
+  behind the lighthouse, out to a horizon with sky; far things show smaller. Ships, cargo,
+  rocks and lighthouse are built in code.
 - Day screens and UI: smooth vector illustration. No pixel art, no visible pixels.
 - Base 1080 x 1920 portrait; 2D art drawn at 2x; Linear Mipmap filtering; MSAA 2x (2D and 3D).
 - Palette ~24 colours: deep blues/teals at night, warm amber lamp, soft pastels by day.

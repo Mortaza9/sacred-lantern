@@ -7,6 +7,9 @@ description: Runs the project checks - GDScript formatting, lint, Godot headless
 1. From the project root run `tools/check.sh`. It runs these in order, on `scripts scenes tests
    tools`, and keeps going when one fails: `gdformat --check`, `gdlint`, the headless import,
    a compile of every script (it catches errors in scripts nothing uses yet), and the GUT tests.
+   When all of those pass, it exports the Android debug APK (the Android preset in
+   `export_presets.cfg`) and copies it to Downloads: the Windows one under WSL. This takes about
+   a minute; `SKIP_APK=1` skips it, and `DOWNLOADS_DIR=...` copies it elsewhere.
    It prints one line per check, then each failure with file and line, and where the full logs are.
 2. If `gdformat` failed, run `gdformat scripts scenes tests tools` and run the checks again.
 3. A check marked SKIPPED means a tool is missing: tell the user which one and how to install it

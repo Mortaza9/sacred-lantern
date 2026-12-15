@@ -44,7 +44,7 @@ class SampledRoute:
 	## Where the lamp is, how far the beam reaches, and what every screen shows.
 	var lamp: Vector2
 	var beam_range_px: float = 0.0
-	var view: Rect2
+	var view: PackedVector2Array
 
 
 ## A layout for the night, never null. Tries the seed, then fresh seeds, then the night's
@@ -142,7 +142,8 @@ static func sample_routes(schedule: NightSchedule, b: Balance) -> Array[SampledR
 		var base: Vector2 = NightRules.base_size()
 		route.lamp = NightRules.lighthouse_position(b, base)
 		route.beam_range_px = b.beam_range_ratio * base.y
-		route.view = NightRules.view_with_rise(Rect2(Vector2.ZERO, base), b.ship_rise_margin_px)
+		var screen: NightCamera = NightCamera.fit(base, base, b)
+		route.view = NightRules.view_with_rise(screen.view_polygon(), b.ship_rise_margin_px)
 		var last: int = route.points.size() - 1
 		route.first_i = clampi(roundi(spawn.hazard_window.x * last), 0, last)
 		route.last_i = clampi(roundi(spawn.hazard_window.y * last), route.first_i, last)

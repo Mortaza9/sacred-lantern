@@ -23,6 +23,9 @@ var _press_start: Vector2 = Vector2.ZERO
 var _press_start_ms: int = 0
 
 var _view: LighthouseView
+## The night's camera, which turns touches into sea points. Without one, as in tests of the
+## lighthouse alone, the canvas transform does.
+var _camera: NightCamera
 
 @onready var _beam: Beam = $Beam
 ## The island's outline, which the 3D island is built on. Not drawn itself.
@@ -53,6 +56,21 @@ func setup(b: Balance, projection: SeaProjection = null) -> void:
 		add_child(_view)
 		_view.setup(projection, global_position, _island.polygon)
 	set_lamp_on(true)
+
+
+## The screen's camera, again whenever the screen's size changes. Moves the tower so its lamp
+## shows right over the lamp's point.
+func set_camera(camera: NightCamera) -> void:
+	_camera = camera
+	if _view != null:
+		_view.fit(camera)
+
+
+## Where a point offset from the lamp shows on the screen: what a finger must touch.
+func screen_point(offset: Vector2) -> Vector2:
+	if _camera != null:
+		return _camera.plane_to_screen(global_position + offset)
+	return get_global_transform_with_canvas() * offset
 
 
 ## Forgets every finger, for when their releases will not arrive. The beam stays where it is.
@@ -146,4 +164,6 @@ func _aim_at(point: Vector2) -> void:
 
 
 func _to_world(screen_position: Vector2) -> Vector2:
+	if _camera != null:
+		return _camera.screen_to_plane(screen_position)
 	return get_canvas_transform().affine_inverse() * screen_position

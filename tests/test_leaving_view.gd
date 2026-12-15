@@ -6,7 +6,13 @@ const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const DELTA: float = 1.0 / 60.0
 ## A small stand-in for the screen, so ships cross it quickly.
-const VIEW: Rect2 = Rect2(0.0, 0.0, 400.0, 1920.0)
+const VIEW: PackedVector2Array = [
+	Vector2(0.0, 0.0), Vector2(400.0, 0.0), Vector2(400.0, 1920.0), Vector2(0.0, 1920.0)
+]
+## What a perspective screen shows: wider far away, at the top.
+const TRAPEZOID: PackedVector2Array = [
+	Vector2(-200.0, 0.0), Vector2(600.0, 0.0), Vector2(400.0, 1000.0), Vector2(0.0, 1000.0)
+]
 ## Well off the left of the view.
 const OFF_SCREEN: Vector2 = Vector2(-200.0, 1000.0)
 ## Carries a ship far past the right of the view.
@@ -80,20 +86,26 @@ func _card(night: Node2D) -> Results:
 	return night.get_node_or_null("Results") as Results
 
 
-func test_view_is_centred_on_the_play_world() -> void:
-	var base: Vector2 = Vector2(1080.0, 1920.0)
-	assert_eq(NightRules.view_rect(base, base), Rect2(0.0, 0.0, 1080.0, 1920.0))
-	var tall: Vector2 = Vector2(1080.0, 2520.0)
-	assert_eq(NightRules.view_rect(tall, base), Rect2(0.0, -300.0, 1080.0, 2520.0))
-	var wide: Vector2 = Vector2(1440.0, 1920.0)
-	assert_eq(NightRules.view_rect(wide, base), Rect2(-180.0, 0.0, 1440.0, 1920.0))
-
-
 func test_a_ship_is_in_view_while_any_of_it_can_show() -> void:
 	assert_true(NightRules.is_in_view(Vector2(-59.0, 100.0), 60.0, VIEW))
 	assert_false(NightRules.is_in_view(Vector2(-61.0, 100.0), 60.0, VIEW))
 	assert_true(NightRules.is_in_view(Vector2(459.0, 100.0), 60.0, VIEW))
 	assert_false(NightRules.is_in_view(Vector2(461.0, 100.0), 60.0, VIEW))
+
+
+func test_a_perspective_view_is_wider_far_away() -> void:
+	assert_true(NightRules.is_in_view(Vector2(-150.0, 50.0), 0.0, TRAPEZOID), "far left")
+	assert_false(NightRules.is_in_view(Vector2(-150.0, 950.0), 0.0, TRAPEZOID), "near left")
+	assert_true(NightRules.is_in_view(Vector2(-150.0, 950.0), 160.0, TRAPEZOID), "reaches in")
+	assert_false(NightRules.is_in_view(Vector2(200.0, 1100.0), 60.0, TRAPEZOID), "below")
+
+
+func test_rise_grows_only_the_bottom_edge() -> void:
+	var risen: PackedVector2Array = NightRules.view_with_rise(TRAPEZOID, 50.0)
+	assert_eq(risen[0], TRAPEZOID[0])
+	assert_eq(risen[1], TRAPEZOID[1])
+	assert_eq(risen[2], TRAPEZOID[2] + Vector2(0.0, 50.0))
+	assert_eq(risen[3], TRAPEZOID[3] + Vector2(0.0, 50.0))
 
 
 func test_a_ship_still_on_its_way_has_not_left() -> void:
@@ -142,7 +154,7 @@ func test_a_wreck_out_of_view_still_finishes_before_an_early_end() -> void:
 	var night: Node2D = _add_night([_spawn(DANGER_START, 500.0)])
 	while night.get_wrecked_count() == 0:
 		_run_night(night, DELTA)
-	night.set_view(Rect2(5000.0, 5000.0, 10.0, 10.0))
+	night.set_view(NightRules.rect_view(Rect2(5000.0, 5000.0, 10.0, 10.0)))
 	_run_night(night, BALANCE.wreck_sink_duration_s - 3.0 * DELTA)
 	assert_null(_card(night))
 	assert_eq(_ships(night).size(), 1)

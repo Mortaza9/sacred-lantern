@@ -45,7 +45,7 @@ func _burn(oil: float, seconds: float, lamp_on: bool) -> float:
 func _tap(lighthouse: Lighthouse) -> void:
 	for pressed: bool in [true, false]:
 		var touch: InputEventScreenTouch = InputEventScreenTouch.new()
-		touch.position = lighthouse.get_global_transform_with_canvas().origin
+		touch.position = lighthouse.screen_point(Vector2.ZERO)
 		touch.pressed = pressed
 		lighthouse._unhandled_input(touch)
 
