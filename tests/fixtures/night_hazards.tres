@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="NightSchedule" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/night_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data/ship_spawn.gd" id="2_spawn"]
+[ext_resource type="Resource" path="res://tests/fixtures/fishing_boat.tres" id="3_fishing"]
+[ext_resource type="Resource" path="res://tests/fixtures/cargo_ship.tres" id="4_cargo"]
+
+[sub_resource type="Curve2D" id="Curve2D_west"]
+_data = {
+"points": PackedVector2Array(0, 0, 160, -20, -230, 845, -160, 0, 160, 0, 250, 795, -180, -50, 180, 50, 720, 930, -200, 0, 0, 0, 1320, 990)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_cargo_east"]
+_data = {
+"points": PackedVector2Array(0, 0, -170, -10, 1400, 420, 170, 0, -170, 0, 820, 360, 300, 30, 0, 0, -320, 250)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve2D_south"]
+_data = {
+"points": PackedVector2Array(0, 0, 150, 35, -230, 1505, -150, 0, 150, 0, 230, 1595, -90, -130, 80, 115, 500, 1850, -30, -140, 0, 0, 600, 2380)
+}
+point_count = 4
+
+[sub_resource type="Resource" id="Resource_spawn_west"]
+script = ExtResource("2_spawn")
+ship_type = ExtResource("3_fishing")
+delay_after_first_s = 0.0
+route = SubResource("Curve2D_west")
+hazard_window = Vector2(0.16, 0.46)
+
+[sub_resource type="Resource" id="Resource_spawn_cargo_east"]
+script = ExtResource("2_spawn")
+ship_type = ExtResource("4_cargo")
+delay_after_first_s = 3.3
+route = SubResource("Curve2D_cargo_east")
+hazard_window = Vector2(0.14, 0.54)
+
+[sub_resource type="Resource" id="Resource_spawn_south"]
+script = ExtResource("2_spawn")
+ship_type = ExtResource("3_fishing")
+delay_after_first_s = 24.0
+route = SubResource("Curve2D_south")
+hazard_window = Vector2(0.18, 0.48)
+
+[resource]
+script = ExtResource("1_schedule")
+id = "fixture_hazards"
+name_key = "NIGHT_DAY1"
+island_count = Vector2i(2, 4)
+fallback_seed = 1
+ships = Array[ExtResource("2_spawn")]([SubResource("Resource_spawn_west"), SubResource("Resource_spawn_cargo_east"), SubResource("Resource_spawn_south")])

@@ -29,6 +29,7 @@ func before_each() -> void:
 func after_each() -> void:
 	GameState.balance = _shipped_balance
 	GameState.selected_night = null
+	GameState.night_layout = null
 	GameState.last_night_result = null
 	GameState.from_dict({})
 
@@ -43,13 +44,10 @@ func _spawn(from: Vector2, length: float, delay_s: float = 0.0) -> ShipSpawn:
 	return spawn
 
 
-## A dark night with one rock that only steps when the test says so.
+## A dark night with one bare island that only steps when the test says so.
 func _add_night(spawns: Array[ShipSpawn]) -> Node2D:
-	var rock: RockData = RockData.new()
-	rock.position = ROCK_POSITION
-	rock.radius = 70.0
+	GameState.night_layout = HazardLayout.one_island(ROCK_POSITION, 70.0)
 	var schedule: NightSchedule = NightSchedule.new()
-	schedule.rocks = [rock]
 	schedule.ships = spawns
 	GameState.selected_night = schedule
 	var night: Node2D = NIGHT_SCENE.instantiate()
@@ -145,10 +143,10 @@ func test_a_wreck_out_of_view_still_finishes_before_an_early_end() -> void:
 	while night.get_wrecked_count() == 0:
 		_run_night(night, DELTA)
 	night.set_view(Rect2(5000.0, 5000.0, 10.0, 10.0))
-	_run_night(night, BALANCE.wreck_veer_duration_s)
+	_run_night(night, BALANCE.wreck_sink_duration_s - 3.0 * DELTA)
 	assert_null(_card(night))
 	assert_eq(_ships(night).size(), 1)
-	_run_night(night, BALANCE.wreck_fade_duration_s + 3.0 * DELTA)
+	_run_night(night, 6.0 * DELTA)
 	assert_not_null(_card(night))
 	assert_eq(GameState.last_night_result.saved, 0)
 

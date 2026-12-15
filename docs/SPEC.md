@@ -24,8 +24,10 @@ All numbers are starting values: tune them in `data/balance.tres`, not in code.
 ### Layout and visibility
 
 - The lighthouse is centred horizontally, about 65% of the way down the screen. The beam turns 360 deg.
-- In the dark, ships show their own lanterns and rocks show as faint shapes. The beam reveals both.
-  Fog is the exception: rocks stay hidden until lit.
+- Each night has a few small islands, each ringed by small rocks. How many there are and where
+  they sit changes every night; every route passes one.
+- In the dark, ships show their own lanterns, and islands and their rocks show as faint shapes.
+  The beam reveals them all. Fog is the exception: islands and rocks stay hidden until lit.
 
 ### Beam
 
@@ -37,17 +39,17 @@ All numbers are starting values: tune them in `data/balance.tres`, not in code.
 | Oil use while lit | 1 unit/s | 0.6 units/s |
 | Tank size | 75 units | 120 units |
 
-A ship is lit if any part of it touches the cone. Rocks cast no shadow.
+A ship is lit if any part of it touches the cone. Islands and rocks cast no shadow.
 
 ### Danger
 
 - Each ship has a danger meter 0 to 100.
-- Within 1.5 ship-lengths of a rock AND outside the beam: +25/s.
-- Inside the beam: -40/s. The ship eases sideways away from nearby rocks, then drifts back to its route.
-- Outside the beam and clear of rocks: danger holds its value.
+- Within 1.5 ship-lengths of an island or rock AND outside the beam: +25/s.
+- Inside the beam: -40/s. The ship eases sideways away from the nearest island or rock, then drifts back to its route.
+- Outside the beam and clear of islands and rocks: danger holds its value.
 - Feedback: a pulsing ring fills around the ship, with a wobble above 50. No numbers or bars.
-  A wrecking ship veers onto the rock, and its ring bursts the moment the ship is lost.
-- At 100: ship runs aground. No game over: reward lost, crew rows to the island,
+  A wrecking ship drifts on a little, heels over and sinks; its ring bursts the moment the ship is lost.
+- At 100: the ship is wrecked and sinks. No game over: reward lost, crew rows to the lighthouse,
   a grumpy letter arrives next day.
 - Safe exit pays the ship's reward; +20% bonus if danger never passed 50.
 
@@ -113,13 +115,14 @@ These rules apply to the prototype only. Its goal is to prove that aiming the be
 
 - The tank starts full and free every night. Coins are only a score: the results card shows that
   night's coins and nothing carries over.
-- Two hand-written nights, the same every time:
+- Two hand-written nights: ships, routes and timings are the same every time; the islands are
+  placed anew each night.
   - Day-1 night: 4 fishing boats. It is forgiving about oil.
   - Harder night: 4 fishing boats and 2 cargo ships, with at least two moments where two ships are
     in danger together. Wasting oil costs a boat.
-- Every route passes close enough to a rock that the ship wrecks if it is never lit. A fishing boat
-  needs about 6 s in danger to wreck, so speeds and rock sizes must allow that.
-- Sound: a wave loop (it carries on under the results card), a safe-exit chime, a wreck thud, and vibration.
+- Every route passes close enough to an island or its rocks that the ship wrecks if it is never lit.
+  A fishing boat needs about 6 s in danger to wreck, so speeds and island sizes must allow that.
+- Sound: a wave loop (it carries on under the results card), a safe-exit chime, a wreck thud and vibration as the ship starts to sink.
 - Screens: a two-button night picker, the night, and a results card (saved, wrecked, coins, oil left,
   "Play again"). No title screen, pause or saving features.
 

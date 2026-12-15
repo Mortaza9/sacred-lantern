@@ -16,7 +16,7 @@ const CLEAR_START: Vector2 = Vector2(0.0, 1500.0)
 const ENDLESS_PX: float = 8000.0
 ## Wide enough that no ship here leaves it: leaving the screen is tested in test_leaving_view.gd.
 const ENDLESS_VIEW: Rect2 = Rect2(-10000.0, -10000.0, 20000.0, 20000.0)
-## Longer than it takes a ship to appear and run aground on the rock.
+## Longer than it takes a ship to appear and be wrecked by the island.
 const WRECK_BY_S: float = 20.0
 
 var _locale: String
@@ -39,6 +39,7 @@ func before_each() -> void:
 func after_each() -> void:
 	GameState.balance = _shipped_balance
 	GameState.selected_night = null
+	GameState.night_layout = null
 	GameState.last_night_result = null
 	GameState.from_dict({})
 	TranslationServer.set_locale(_locale)
@@ -54,13 +55,10 @@ func _spawn(from: Vector2, length: float, delay_s: float = 0.0) -> ShipSpawn:
 	return spawn
 
 
-## A dark night with one rock that only steps when the test says so.
+## A dark night with one bare island that only steps when the test says so.
 func _add_night(spawns: Array[ShipSpawn]) -> Node2D:
-	var rock: RockData = RockData.new()
-	rock.position = ROCK_POSITION
-	rock.radius = ROCK_RADIUS
+	GameState.night_layout = HazardLayout.one_island(ROCK_POSITION, ROCK_RADIUS)
 	var schedule: NightSchedule = NightSchedule.new()
-	schedule.rocks = [rock]
 	schedule.ships = spawns
 	GameState.selected_night = schedule
 	var night: Node2D = NIGHT_SCENE.instantiate()
@@ -129,9 +127,9 @@ func test_night_waits_for_a_wreck_to_fade() -> void:
 	var night: Node2D = _add_night([_spawn(DANGER_START, 500.0)])
 	while night.get_wrecked_count() == 0:
 		_run_night(night, DELTA)
-	_run_night(night, BALANCE.wreck_veer_duration_s)
+	_run_night(night, BALANCE.wreck_sink_duration_s - 3.0 * DELTA)
 	assert_null(_card(night), "The wreck is still on screen")
-	_run_night(night, BALANCE.wreck_fade_duration_s + 3.0 * DELTA)
+	_run_night(night, 6.0 * DELTA)
 	assert_not_null(_card(night))
 	assert_eq(GameState.last_night_result.saved, 0)
 	assert_eq(GameState.last_night_result.wrecked, 1)
@@ -168,7 +166,7 @@ func test_afloat_ship_that_was_in_high_danger_gets_no_bonus() -> void:
 	var night: Node2D = _add_night([_spawn(DANGER_START, ENDLESS_PX)])
 	_run_night(night, BALANCE.first_ship_delay_s + DELTA)
 	var ship: Ship = _ships(night)[0]
-	var rocks: Array[RockData] = GameState.selected_night.rocks
+	var rocks: Array[RockData] = GameState.night_layout.obstacles()
 	while ship.get_danger() <= BALANCE.safe_bonus_threshold:
 		ship.step_night(DELTA, false, rocks)
 	ship.count_as_saved()

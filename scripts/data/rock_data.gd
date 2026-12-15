@@ -1,6 +1,6 @@
 class_name RockData
 extends Resource
-## One rock in a night schedule.
+## A circle the danger rules use: an island or one of the small rocks around it.
 
 ## Centre of the rock in the play world (1080 x 1920 base resolution).
 @export var position: Vector2 = Vector2.ZERO

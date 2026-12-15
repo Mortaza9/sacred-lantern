@@ -53,6 +53,40 @@ static func band(outline: PackedVector2Array, width_ratio: float) -> ArrayMesh:
 	return st.commit()
 
 
+## Many bands in one mesh, each outline moved by its offset.
+static func bands(
+	outlines: Array[PackedVector2Array], offsets: PackedVector2Array, width_ratio: float
+) -> ArrayMesh:
+	var st: SurfaceTool = MeshKit.surface()
+	for i: int in outlines.size():
+		var shift: Transform3D = Transform3D(Basis.IDENTITY, _flat(offsets[i]))
+		st.append_from(band(outlines[i], width_ratio), 0, shift)
+	return st.commit()
+
+
+## A small wild island with a grassy top, and its rocks around it. outline is around the
+## island's centre; each rock outline is around its own centre, moved by its offset.
+static func wild_island(
+	outline: PackedVector2Array,
+	rock_outlines: Array[PackedVector2Array],
+	rock_offsets: PackedVector2Array,
+	shape_seed: int,
+	look: Visuals
+) -> ArrayMesh:
+	var paint: SurfaceTool = MeshKit.surface()
+	var land: SurfaceTool = MeshKit.surface()
+	_add_land(land, outline, look)
+	paint.append_from(land.commit(), 0, Transform3D.IDENTITY)
+	for i: int in rock_outlines.size():
+		var radius: float = 0.0
+		for point: Vector2 in rock_outlines[i]:
+			radius = maxf(radius, point.length())
+		var height: float = radius * look.rock_height_ratio
+		var stone: ArrayMesh = rock(rock_outlines[i], height, shape_seed + i, look.rock_color)
+		paint.append_from(stone, 0, Transform3D(Basis.IDENTITY, _flat(rock_offsets[i])))
+	return MeshKit.commit([paint], [NightMaterials.painted()])
+
+
 ## The island under the lighthouse, with the keeper's cottage. outline is around the lamp.
 static func island(outline: PackedVector2Array, look: Visuals) -> ArrayMesh:
 	var paint: SurfaceTool = MeshKit.surface()
@@ -66,11 +100,7 @@ static func island(outline: PackedVector2Array, look: Visuals) -> ArrayMesh:
 	var top: float = look.island_height_px
 	var shift: Transform3D = Transform3D(Basis.IDENTITY, Vector3(middle.x, 0.0, middle.y))
 	var land: SurfaceTool = MeshKit.surface()
-	MeshKit.add_walls(land, around, -4.0, 1.0, top, 0.86, look.island_color)
-	var lawn: PackedVector2Array = PackedVector2Array()
-	for point: Vector2 in around:
-		lawn.append(point * 0.86)
-	MeshKit.add_cap(land, lawn, top, look.island_top_color)
+	_add_land(land, around, look)
 	paint.append_from(land.commit(), 0, shift)
 	var house: SurfaceTool = MeshKit.surface()
 	var windows: SurfaceTool = MeshKit.surface()
@@ -113,6 +143,20 @@ static func lamp_glass(look: Visuals, lamp_height_px: float) -> ArrayMesh:
 	var height: float = look.tower_radius_px.y * 1.75
 	MeshKit.add_cylinder(st, base, radius, radius, height, TOWER_SIDES, Color.WHITE)
 	return st.commit()
+
+
+## Sloping shore walls and a grassy top over an outline around the origin.
+static func _add_land(st: SurfaceTool, outline: PackedVector2Array, look: Visuals) -> void:
+	var top: float = look.island_height_px
+	MeshKit.add_walls(st, outline, -4.0, 1.0, top, 0.86, look.island_color)
+	var lawn: PackedVector2Array = PackedVector2Array()
+	for point: Vector2 in outline:
+		lawn.append(point * 0.86)
+	MeshKit.add_cap(st, lawn, top, look.island_top_color)
+
+
+static func _flat(point: Vector2) -> Vector3:
+	return Vector3(point.x, 0.0, point.y)
 
 
 ## Built around the origin, which is the middle of its floor.

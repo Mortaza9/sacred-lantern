@@ -22,6 +22,7 @@ See "Milestone 1 prototype" in `docs/SPEC.md` for the rules.
 - [x] Tests: danger meter, oil use, reward bonus
 - [x] Exported Android debug build runs on a real phone
 - [x] Night scene in 3D: tilted camera, ship, cargo, rock and lighthouse models built in code
+- [x] Hazards: random islands ringed by 1 to 6 small rocks each night; wrecks drift and sink
 - [ ] 3D night checked on a real phone (60 fps, touch, readability)
 
 **Gate:** 5 testers play both nights. Pass if at least 4 ask for or start another night unprompted

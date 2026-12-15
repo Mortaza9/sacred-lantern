@@ -42,6 +42,7 @@ func after_each() -> void:
 	AudioManager.ambience_player.stream = null
 	GameState.balance = _shipped_balance
 	GameState.selected_night = null
+	GameState.night_layout = null
 	GameState.last_night_result = null
 	GameState.from_dict({})
 
@@ -63,13 +64,10 @@ func _spawn(from: Vector2, length: float) -> ShipSpawn:
 	return spawn
 
 
-## A dark night with one rock that only steps when the test says so.
+## A dark night with one bare island that only steps when the test says so.
 func _add_night(spawns: Array[ShipSpawn]) -> Node2D:
-	var rock: RockData = RockData.new()
-	rock.position = ROCK_POSITION
-	rock.radius = ROCK_RADIUS
+	GameState.night_layout = HazardLayout.one_island(ROCK_POSITION, ROCK_RADIUS)
 	var schedule: NightSchedule = NightSchedule.new()
-	schedule.rocks = [rock]
 	schedule.ships = spawns
 	GameState.selected_night = schedule
 	var night: Node2D = NIGHT_SCENE.instantiate()
@@ -145,7 +143,7 @@ func test_ship_already_counted_is_silent() -> void:
 	var ship: Ship = _ships(night)[0]
 	ship.count_as_saved()
 	ship.count_as_saved()
-	ship.step_night(DELTA, false, GameState.selected_night.rocks)
+	ship.step_night(DELTA, false, GameState.night_layout.obstacles())
 	# The night ends with it still afloat.
 	_run_night(night, BALANCE.night_duration_s)
 	assert_eq(_sounds.count(AudioManager.SAFE_CHIME_PATH), 1)
@@ -161,30 +159,15 @@ func test_each_ship_saved_by_the_end_of_the_night_chimes() -> void:
 	assert_eq(_vibrations.size(), 2)
 
 
-func test_wreck_thuds_and_vibrates_once_when_the_bow_reaches_the_rock() -> void:
+func test_wreck_thuds_and_vibrates_once_as_the_ship_starts_to_sink() -> void:
 	var night: Node2D = _add_night([_spawn(DANGER_START, 500.0)])
 	_run_until_wrecked(night)
-	assert_does_not_have(_sounds, AudioManager.WRECK_THUD_PATH, "Not as the meter fills")
-	_run_night(night, BALANCE.wreck_veer_duration_s - 2.0 * DELTA)
-	assert_does_not_have(_sounds, AudioManager.WRECK_THUD_PATH, "Still swinging")
-	assert_eq(_vibrations.size(), 0)
-	_run_night(night, 3.0 * DELTA)
-	assert_eq(_sounds.count(AudioManager.WRECK_THUD_PATH), 1)
+	assert_eq(_sounds.count(AudioManager.WRECK_THUD_PATH), 1, "In the step the meter fills")
 	assert_eq(_vibrations, [BALANCE.vibrate_wreck_ms] as Array[int])
-	_run_night(night, BALANCE.wreck_fade_duration_s + 1.0)
+	_run_night(night, BALANCE.wreck_sink_duration_s + 1.0)
 	assert_eq(_sounds.count(AudioManager.WRECK_THUD_PATH), 1)
 	assert_eq(_vibrations.size(), 1)
 	assert_does_not_have(_sounds, AudioManager.SAFE_CHIME_PATH)
-
-
-func test_night_that_ends_mid_veer_has_no_thud() -> void:
-	var night: Node2D = _add_night([_spawn(DANGER_START, 500.0)])
-	_run_until_wrecked(night)
-	night._elapsed_s = BALANCE.night_duration_s
-	_run_night(night, BALANCE.wreck_veer_duration_s + 1.0)
-	assert_not_null(night.get_node_or_null("Results"))
-	assert_does_not_have(_sounds, AudioManager.WRECK_THUD_PATH)
-	assert_eq(_vibrations.size(), 0)
 
 
 func test_haptics_off_means_no_vibration() -> void:

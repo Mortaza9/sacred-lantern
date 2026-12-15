@@ -20,6 +20,8 @@ var letters_read: Array[String] = []
 var full_game_unlocked: bool = false
 ## The night being played. Not saved.
 var selected_night: NightSchedule
+## This night's islands, placed at random as it starts. Not saved.
+var night_layout: HazardLayout
 ## The night that just ended, for the results card. Not saved.
 var last_night_result: NightResult
 
@@ -51,10 +53,14 @@ func start_next_day() -> void:
 	day_started.emit(day)
 
 
-## Milestone 1 rule: the tank starts full and free every night.
+## Milestone 1 rule: the tank starts full and free every night. Places the night's islands,
+## unless a layout made for this night, or one made by hand as tests do, is already set.
 func start_prototype_night(schedule: NightSchedule) -> void:
 	selected_night = schedule
 	set_oil(balance.tank_size)
+	var fits: bool = night_layout != null and night_layout.night_id in ["", schedule.id]
+	if not fits:
+		night_layout = HazardGenerator.generate(schedule, balance, randi())
 
 
 func to_dict() -> Dictionary:

@@ -5,7 +5,7 @@ extends Node2D
 ## The coins earned this night changed. They are not added to GameState.
 signal night_coins_changed(coins: int)
 
-const ROCK_SCENE: PackedScene = preload("res://scenes/night/rock.tscn")
+const ISLAND_SCENE: PackedScene = preload("res://scenes/night/island.tscn")
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
 const RESULTS_SCENE: PackedScene = preload("res://scenes/results/results.tscn")
 
@@ -20,7 +20,8 @@ var _elapsed_s: float = 0.0
 var _pending: Array[ShipSpawn] = []
 ## Ships now on their routes.
 var _ships: Array[Ship] = []
-var _rock_data: Array[RockData] = []
+## Every island and small rock of this night, as circles.
+var _obstacles: Array[RockData] = []
 ## This night's results so far.
 var _saved_count: int = 0
 var _wrecked_count: int = 0
@@ -33,7 +34,7 @@ var _projection: SeaProjection
 var _quit_on_go_back_before: bool = true
 
 @onready var _world: NightWorld = $World
-@onready var _rocks: Node2D = $Rocks
+@onready var _islands: Node2D = $Islands
 @onready var _routes: Node2D = $Routes
 @onready var _lighthouse: Lighthouse = $Lighthouse
 @onready var _camera: Camera2D = $Camera
@@ -50,7 +51,7 @@ func _ready() -> void:
 	var night: NightSchedule = _current_night()
 	# Refills the tank, which a loaded save may have left partly empty.
 	GameState.start_prototype_night(night)
-	_build_rocks(night)
+	_build_islands(GameState.night_layout)
 	_queue_ships(night)
 	_build_ship_meshes()
 	night_coins_changed.connect(_hud.set_coins)
@@ -66,9 +67,11 @@ func _enter_tree() -> void:
 
 
 ## Stops the waves however the night is left. They play on under the results card until then.
+## Drops the islands, so the next night gets new ones.
 func _exit_tree() -> void:
 	get_tree().quit_on_go_back = _quit_on_go_back_before
 	AudioManager.stop_waves()
+	GameState.night_layout = null
 
 
 func _physics_process(delta: float) -> void:
@@ -79,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	while not _pending.is_empty() and _elapsed_s >= _spawn_time_s(_pending.back()):
 		_spawn_ship(_pending.pop_back())
 	for ship: Ship in _ships:
-		ship.step_night(delta, _lighthouse.is_area_lit(ship.get_hit_box()), _rock_data)
+		ship.step_night(delta, _lighthouse.is_area_lit(ship.get_hit_box()), _obstacles)
 	_drop_ships_out_of_view()
 	var all_spawned: bool = _pending.is_empty()
 	if NightRules.is_night_over(_elapsed_s, all_spawned, _ships.size(), GameState.balance):
@@ -142,12 +145,12 @@ func _end_night() -> void:
 	add_child(RESULTS_SCENE.instantiate())
 
 
-func _build_rocks(night: NightSchedule) -> void:
-	_rock_data = night.rocks
-	for data: RockData in night.rocks:
-		var rock: Rock = ROCK_SCENE.instantiate()
-		_rocks.add_child(rock)
-		rock.setup(data, _projection)
+func _build_islands(layout: HazardLayout) -> void:
+	_obstacles = layout.obstacles()
+	for data: IslandData in layout.islands:
+		var island: Island = ISLAND_SCENE.instantiate()
+		_islands.add_child(island)
+		island.setup(data, _projection)
 
 
 func _queue_ships(night: NightSchedule) -> void:
@@ -178,7 +181,6 @@ func _spawn_ship(spawn: ShipSpawn) -> void:
 	ship.setup(spawn.ship_type, GameState.balance, _projection)
 	ship.passed_safely.connect(_on_ship_passed_safely)
 	ship.wrecked.connect(_on_ship_wrecked)
-	ship.struck_rock.connect(_on_ship_struck_rock)
 	ship.left_route.connect(_on_ship_left_route)
 	_ships.append(ship)
 
@@ -190,11 +192,9 @@ func _on_ship_passed_safely(_ship: Ship, reward: int) -> void:
 	AudioManager.play_safe_exit()
 
 
+## The thud and the vibration come as the ship starts to sink.
 func _on_ship_wrecked(_ship: Ship) -> void:
 	_wrecked_count += 1
-
-
-func _on_ship_struck_rock(_ship: Ship) -> void:
 	AudioManager.play_wreck_hit()
 
 

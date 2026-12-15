@@ -3,9 +3,11 @@ extends RefCounted
 ## The materials of the night, built once and shared.
 
 const GLOW_SHADER: Shader = preload("res://art/shaders/glow.gdshader")
+const FOAM_SHADER: Shader = preload("res://art/shaders/foam.gdshader")
 
 static var _painted: StandardMaterial3D
 static var _glowing: StandardMaterial3D
+static var _foam: ShaderMaterial
 
 
 ## Lit surface coloured by its vertices.
@@ -44,3 +46,12 @@ static func glow_quad(color: Color, size: float) -> MeshInstance3D:
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = quad
 	return instance
+
+
+## The surf around islands and rocks, shared by all of them. The colour is read once.
+static func foam(color: Color) -> ShaderMaterial:
+	if _foam == null:
+		_foam = ShaderMaterial.new()
+		_foam.shader = FOAM_SHADER
+		_foam.set_shader_parameter("color", color)
+	return _foam

@@ -7,6 +7,7 @@ Frozen inputs for the logic tests, copied from `data/` on 2026-12-14.
 | `balance.tres` | `data/balance.tres` |
 | `fishing_boat.tres` | `data/ships/fishing_boat.tres` |
 | `cargo_ship.tres` | `data/ships/cargo_ship.tres` |
+| `night_hazards.tres` | A hand-made night for `test_hazard_generator.gd`: three routes (two fishing boats, one cargo ship, copied from `data/nights/`) read only these fixture ships. Islands 2 to 4, `fallback_seed` 1 (checked) |
 
 Logic tests read these instead of `data/`, so tuning the game never changes their results.
 Do not tune these files, and do not update them to follow `data/`: they do not need to match

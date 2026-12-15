@@ -26,6 +26,7 @@ func before_each() -> void:
 func after_each() -> void:
 	GameState.balance = _shipped_balance
 	GameState.selected_night = null
+	GameState.night_layout = null
 
 
 func _rocks() -> Array[RockData]:
@@ -128,25 +129,25 @@ func test_wrecked_ship_never_counts_as_passed() -> void:
 	assert_signal_emit_count(ship, "left_route", 1)
 
 
-func test_wreck_swings_onto_the_rock_then_fades_and_is_freed() -> void:
+func test_wreck_drifts_ahead_and_sinks_where_it_is_then_is_freed() -> void:
 	var ship: Ship = _ship_heading_past_the_rock()
 	_wreck(ship)
 	var body: Node2D = _body(ship)
 	var progress: float = ship.progress
 	var from: Vector2 = ship.transform * body.position
-	var heading: float = body.global_rotation
-	_sail(ship, BALANCE.wreck_veer_duration_s, false, _rocks())
-	var rest: Vector2 = ship.transform * body.position
-	# Half the hull's length reaches past the rock's edge from here, so the bow is on it.
-	var bow: Vector2 = rest + body.global_transform.x * FISHING_BOAT.length_px * 0.5
+	var heading: Vector2 = body.global_transform.x.normalized()
+	var rotation_before: float = body.global_rotation
+	_sail(ship, BALANCE.wreck_sink_duration_s * 0.5, false, _rocks())
+	var moved: Vector2 = ship.transform * body.position - from
 	assert_eq(ship.progress, progress, "stops sailing its route")
-	assert_lt(rest.distance_to(ROCK_POSITION), from.distance_to(ROCK_POSITION))
-	assert_lt(bow.distance_to(ROCK_POSITION), ROCK_RADIUS * Rock.MIN_RADIUS_RATIO)
-	assert_gt(absf(angle_difference(heading, body.global_rotation)), deg_to_rad(30.0))
-	assert_false(ship.is_queued_for_deletion())
-	_sail(ship, BALANCE.wreck_fade_duration_s * 0.5, false, _rocks())
+	assert_gt(moved.length(), 1.0, "drifts on")
+	assert_almost_eq(moved.normalized().dot(heading), 1.0, 0.001, "along its own heading")
+	assert_almost_eq(body.global_rotation, rotation_before, 0.001, "never turns to the island")
 	assert_between(body.modulate.a, 0.05, 0.95)
-	_sail(ship, BALANCE.wreck_fade_duration_s * 0.5 + DELTA, false, _rocks())
+	_sail(ship, BALANCE.wreck_sink_duration_s * 0.5 + DELTA, false, _rocks())
+	var drift: float = (ship.transform * body.position).distance_to(from)
+	var most: float = NightRules.wreck_drift_px(FISHING_BOAT.speed, INF, BALANCE)
+	assert_almost_eq(drift, most, 0.5, "slows to a stop as it goes under")
 	assert_almost_eq(body.modulate.a, 0.0, 0.001)
 	assert_true(ship.is_queued_for_deletion())
 
@@ -161,11 +162,11 @@ func test_ring_bursts_and_is_gone_as_soon_as_the_ship_is_lost() -> void:
 	assert_between(ring.modulate.a, 0.05, 0.95)
 	_sail(ship, BALANCE.wreck_burst_duration_s * 0.5 + DELTA, false, _rocks())
 	assert_false(ring.visible)
-	assert_lt(BALANCE.wreck_burst_duration_s, BALANCE.wreck_veer_duration_s)
-	assert_eq(_body(ship).modulate.a, 1.0, "the boat itself has not started to fade")
+	assert_lt(BALANCE.wreck_burst_duration_s, BALANCE.wreck_sink_duration_s)
+	assert_gt(_body(ship).modulate.a, 0.9, "the boat itself is still plain to see")
 
 
-func test_wreck_swing_starts_from_where_the_ship_is() -> void:
+func test_wreck_drift_starts_from_where_the_ship_is() -> void:
 	var ship: Ship = _ship_heading_past_the_rock()
 	_wreck(ship)
 	var before: Vector2 = _body(ship).global_position
@@ -176,7 +177,7 @@ func test_wreck_swing_starts_from_where_the_ship_is() -> void:
 ## A night with one ship that sails clear and one that runs past a rock.
 func _add_night() -> Node2D:
 	var schedule: NightSchedule = NightSchedule.new()
-	schedule.rocks = _rocks()
+	GameState.night_layout = HazardLayout.one_island(ROCK_POSITION, ROCK_RADIUS)
 	for from: Vector2 in [Vector2(0.0, 1500.0), DANGER_START]:
 		var spawn: ShipSpawn = ShipSpawn.new()
 		spawn.ship_type = FISHING_BOAT

@@ -29,6 +29,7 @@ func before_each() -> void:
 func after_each() -> void:
 	GameState.balance = _shipped_balance
 	GameState.selected_night = null
+	GameState.night_layout = null
 	GameState.last_night_result = null
 	GameState.from_dict({})
 
@@ -43,14 +44,11 @@ func _route(from: Vector2) -> Curve2D:
 ## A night, lamp off, with one ship that has just appeared beside a rock and holds still.
 ## It only steps when the test says so.
 func _add_night_with_ship_by_a_rock() -> Node2D:
-	var rock: RockData = RockData.new()
-	rock.position = ROCK_POSITION
-	rock.radius = 70.0
+	GameState.night_layout = HazardLayout.one_island(ROCK_POSITION, 70.0)
 	var spawn: ShipSpawn = ShipSpawn.new()
 	spawn.ship_type = FISHING_BOAT
 	spawn.route = _route(SHIP_START)
 	var schedule: NightSchedule = NightSchedule.new()
-	schedule.rocks = [rock]
 	schedule.ships = [spawn]
 	GameState.selected_night = schedule
 	var night: Node2D = NIGHT_SCENE.instantiate()

@@ -6,10 +6,8 @@ extends PathFollow2D
 
 ## Emitted when the ship is safe, with the coins it pays.
 signal passed_safely(ship: Ship, reward: int)
-## Emitted once, when the danger meter fills. The ship is lost from that moment.
+## Emitted once, when the danger meter fills. The ship is lost and starts to sink there.
 signal wrecked(ship: Ship)
-## Emitted once, when a wrecking ship reaches its rock, after it has swung there.
-signal struck_rock(ship: Ship)
 ## Emitted when the ship is gone, saved or wrecked, just before it is freed.
 signal left_route(ship: Ship)
 
@@ -38,7 +36,6 @@ var _avoided_rock: RockData
 
 func _ready() -> void:
 	set_physics_process(false)
-	_wreck_motion.struck.connect(func() -> void: struck_rock.emit(self))
 
 
 func _physics_process(delta: float) -> void:
@@ -67,17 +64,17 @@ func setup(type: ShipType, b: Balance, projection: SeaProjection = null) -> void
 	set_physics_process(true)
 
 
-## One physics step of danger and rock avoidance. Positions are in the play world, which
-## the parent Path2D shares. A wrecked ship can no longer be helped.
+## One physics step of danger and avoidance. rocks holds every island and small rock, all
+## circles. Positions are in the play world, which the parent Path2D shares. A wrecked ship
+## can no longer be helped.
 func step_night(delta: float, lit: bool, rocks: Array[RockData]) -> void:
 	if _wrecked or _saved:
 		return
 	var point: Vector2 = transform * _body.position
 	var rock: RockData = NightRules.find_near_rock(point, rocks, _type.length_px, _balance)
 	_step_danger(delta, lit, rock != null)
-	# The meter only rises near a rock, so there is one to run onto when it fills.
 	if _danger >= NightRules.DANGER_MAX:
-		_run_aground(rock)
+		_sink()
 		return
 	_step_avoidance(delta, lit, point, rock)
 
@@ -128,9 +125,9 @@ func _step_danger(delta: float, lit: bool, near_rock: bool) -> void:
 	_ring.set_danger(_danger)
 
 
-func _run_aground(rock: RockData) -> void:
+func _sink() -> void:
 	_wrecked = true
-	_wreck_motion.start(self, _body, _ring, rock, _type, _balance)
+	_wreck_motion.start(_body, _ring, _type.speed, _balance)
 	wrecked.emit(self)
 
 

@@ -47,21 +47,44 @@ extends Resource
 @export var return_speed_px_s: float = 30.0
 
 @export_group("Wreck")
-## Time the ship takes to swing onto the rock once its danger meter fills.
-@export var wreck_veer_duration_s: float = 1.5
-## Time it then takes to shudder, settle and fade away.
-@export var wreck_fade_duration_s: float = 1.2
-## Share of the hull length that ends up over the rock.
-@export var wreck_beach_overlap_ratio: float = 0.35
-## Swing and speed of the shudder when the ship strikes.
-@export var wreck_jolt_deg: float = 14.0
-@export var wreck_jolt_hz: float = 5.0
-## Size of the ship, compared with afloat, by the time it has faded.
-@export var wreck_sink_scale: float = 0.7
+## Time a wrecked ship takes to heel over, go under and fade away. The night waits for it.
+@export var wreck_sink_duration_s: float = 2.4
+## Speed a wrecked ship keeps along its own heading as it starts to sink, as a fraction of
+## its sailing speed. It slows to a stop by the time it is gone.
+@export var wreck_drift_speed_ratio: float = 0.5
 ## How far the danger ring spreads once the ship is lost, compared with its own size.
 @export var wreck_splash_scale: float = 2.4
 ## Time the ring takes to spread and fade, from the moment the meter fills.
 @export var wreck_burst_duration_s: float = 0.5
+
+@export_group("Hazards")
+## Each night's islands are placed at random beside the routes; see HazardGenerator.
+## Smallest and largest island radius.
+@export var island_radius_px: Vector2 = Vector2(45.0, 70.0)
+## Fewest and most small rocks around one island.
+@export var rocks_per_island: Vector2i = Vector2i(1, 6)
+## Smallest and largest small rock radius.
+@export var rock_radius_px: Vector2 = Vector2(14.0, 24.0)
+## Smallest and largest gap between the island's edge and a rock's edge.
+@export var rock_gap_px: Vector2 = Vector2(8.0, 50.0)
+## Smallest gap between two rocks of one island.
+@export var rock_spacing_px: float = 6.0
+## First guess at the gap between a passing hull and the nearest edge, smallest and largest.
+@export var hazard_pass_gap_px: Vector2 = Vector2(6.0, 30.0)
+## The least room a hull on its route must keep from any island or rock.
+@export var hazard_hull_margin_px: float = 2.0
+## The least room between the lamp and any island or rock edge.
+@export var hazard_lighthouse_clearance_px: float = 300.0
+## The least room between the farthest rocks of two islands.
+@export var hazard_island_gap_px: float = 40.0
+## Where island centres may go in the play world, clear of the HUD at the top and bottom.
+@export var hazard_area_px: Rect2 = Rect2(80.0, 300.0, 920.0, 1450.0)
+## How much longer than it needs an unlit ship must spend in danger, so it surely wrecks.
+@export var hazard_danger_margin_s: float = 0.5
+## Tries at placing one island before giving up on it.
+@export var hazard_attempts_per_island: int = 40
+## Fresh starts with a new seed before the night's fallback layout is used.
+@export var hazard_layout_restarts: int = 10
 
 @export_group("Feedback")
 @export var ring_pulse_hz: float = 1.5

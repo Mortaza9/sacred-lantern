@@ -57,12 +57,17 @@ static func is_night_over(
 	return elapsed_s >= balance.night_duration_s or (all_spawned and ships_left == 0)
 
 
+## How far from an island's or rock's centre a ship's centre is in danger.
+static func danger_reach(radius: float, ship_length_px: float, balance: Balance) -> float:
+	return radius + balance.danger_radius_ship_lengths * ship_length_px
+
+
 ## True when a ship's centre is within reach of the rock's edge for danger to rise.
+## An island is a rock too: both are circles here.
 static func is_near_rock(
 	point: Vector2, rock: RockData, ship_length_px: float, balance: Balance
 ) -> bool:
-	var reach: float = rock.radius + balance.danger_radius_ship_lengths * ship_length_px
-	return point.distance_to(rock.position) <= reach
+	return point.distance_to(rock.position) <= danger_reach(rock.radius, ship_length_px, balance)
 
 
 ## The rock with the closest edge among those within reach of point, or null when clear.
@@ -108,7 +113,7 @@ static func avoid_side(
 static func is_rock_behind(
 	point: Vector2, heading: Vector2, rock: RockData, ship_length_px: float, balance: Balance
 ) -> bool:
-	var reach: float = rock.radius + balance.danger_radius_ship_lengths * ship_length_px
+	var reach: float = danger_reach(rock.radius, ship_length_px, balance)
 	return (rock.position - point).dot(heading) < -reach
 
 
@@ -134,12 +139,22 @@ static func ship_reward(base: int, max_danger: float, balance: Balance) -> int:
 	return roundi(reward)
 
 
-## Where a wrecking ship comes to rest: on its own side of the rock, with the bow up on it.
-static func wreck_rest_point(
-	from: Vector2, rock: RockData, ship_length_px: float, balance: Balance
-) -> Vector2:
-	var reach: float = rock.radius + ship_length_px * (0.5 - balance.wreck_beach_overlap_ratio)
-	return rock.position + rock.position.direction_to(from) * reach
+## How far a wrecked ship has drifted along its heading after time_s. It starts at a share of
+## its sailing speed and slows evenly to a stop as it goes under.
+static func wreck_drift_px(speed_px_s: float, time_s: float, balance: Balance) -> float:
+	var duration: float = balance.wreck_sink_duration_s
+	var start_speed: float = speed_px_s * balance.wreck_drift_speed_ratio
+	if duration <= 0.0:
+		return 0.0
+	var t: float = clampf(time_s, 0.0, duration)
+	return start_speed * (t - t * t / (2.0 * duration))
+
+
+## How far under a wrecked ship is after time_s: 0 afloat, 1 gone.
+static func wreck_sunk_ratio(time_s: float, balance: Balance) -> float:
+	if balance.wreck_sink_duration_s <= 0.0:
+		return 1.0
+	return clampf(time_s / balance.wreck_sink_duration_s, 0.0, 1.0)
 
 
 ## A sector with its tip at the origin, pointing along +x. Has segments + 2 points.

@@ -96,3 +96,37 @@ func test_cone_polygon_point_count_and_reach() -> void:
 		assert_almost_eq(points[i].length(), 1000.0, 0.01)
 	assert_almost_eq(rad_to_deg(points[1].angle()), -15.0, 0.01)
 	assert_almost_eq(rad_to_deg(points[points.size() - 1].angle()), 15.0, 0.01)
+
+
+func _wreck_balance() -> Balance:
+	var balance: Balance = Balance.new()
+	balance.wreck_sink_duration_s = 2.0
+	balance.wreck_drift_speed_ratio = 0.5
+	return balance
+
+
+## Starts at 20 px/s and slows evenly to 0 over 2 s, so it covers 20 px in all.
+func test_wreck_drift_slows_evenly_to_a_stop() -> void:
+	var balance: Balance = _wreck_balance()
+	assert_almost_eq(NightRules.wreck_drift_px(40.0, 0.0, balance), 0.0, EPSILON)
+	assert_almost_eq(NightRules.wreck_drift_px(40.0, 1.0, balance), 15.0, EPSILON)
+	assert_almost_eq(NightRules.wreck_drift_px(40.0, 2.0, balance), 20.0, EPSILON)
+	assert_almost_eq(NightRules.wreck_drift_px(40.0, 9.0, balance), 20.0, EPSILON)
+	var start_speed: float = NightRules.wreck_drift_px(40.0, DELTA, balance) / DELTA
+	assert_almost_eq(start_speed, 20.0, 0.1)
+
+
+func test_wreck_sinks_over_its_duration() -> void:
+	var balance: Balance = _wreck_balance()
+	assert_eq(NightRules.wreck_sunk_ratio(0.0, balance), 0.0)
+	assert_almost_eq(NightRules.wreck_sunk_ratio(0.5, balance), 0.25, EPSILON)
+	assert_eq(NightRules.wreck_sunk_ratio(5.0, balance), 1.0)
+	balance.wreck_sink_duration_s = 0.0
+	assert_eq(NightRules.wreck_sunk_ratio(0.0, balance), 1.0)
+	assert_eq(NightRules.wreck_drift_px(40.0, 1.0, balance), 0.0)
+
+
+func test_danger_reach_is_the_radius_plus_ship_lengths() -> void:
+	var balance: Balance = Balance.new()
+	balance.danger_radius_ship_lengths = 1.5
+	assert_almost_eq(NightRules.danger_reach(50.0, 70.0, balance), 155.0, EPSILON)
