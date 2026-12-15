@@ -8,15 +8,22 @@ signal day_started(day: int)
 
 const SAVE_VERSION: int = 1
 
+var balance: Balance = preload("res://data/balance.tres")
 var day: int = 1
 var coins: int = 0
-var oil: float = 60.0
+var oil: float = balance.tank_size
 var driftwood: int = 0
 var ships_saved_total: int = 0
 ## Upgrade id -> current level (0 = not bought).
 var upgrade_levels: Dictionary = {}
 var letters_read: Array[String] = []
 var full_game_unlocked: bool = false
+## The night being played. Not saved.
+var selected_night: NightSchedule
+## This night's islands, placed at random as it starts. Not saved.
+var night_layout: HazardLayout
+## The night that just ended, for the results card. Not saved.
+var last_night_result: NightResult
 
 
 func add_coins(amount: int) -> void:
@@ -46,6 +53,16 @@ func start_next_day() -> void:
 	day_started.emit(day)
 
 
+## Milestone 1 rule: the tank starts full and free every night. Places the night's islands,
+## unless a layout made for this night, or one made by hand as tests do, is already set.
+func start_prototype_night(schedule: NightSchedule) -> void:
+	selected_night = schedule
+	set_oil(balance.tank_size)
+	var fits: bool = night_layout != null and night_layout.night_id in ["", schedule.id]
+	if not fits:
+		night_layout = HazardGenerator.generate(schedule, balance, randi())
+
+
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
@@ -62,7 +79,7 @@ func to_dict() -> Dictionary:
 func from_dict(data: Dictionary) -> void:
 	day = int(data.get("day", 1))
 	coins = int(data.get("coins", 0))
-	oil = float(data.get("oil", 60.0))
+	oil = float(data.get("oil", balance.tank_size))
 	driftwood = int(data.get("driftwood", 0))
 	ships_saved_total = int(data.get("ships_saved_total", 0))
 	upgrade_levels = data.get("upgrade_levels", {})

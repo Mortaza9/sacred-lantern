@@ -5,9 +5,15 @@
       "Bash(godot --path . *)",
       "Bash(gdformat *)",
       "Bash(gdlint *)",
-      "Bash(git status)",
+      "Bash(tools/check.sh *)",
+      "Bash(./tools/check.sh *)",
+      "Bash(mkdir -p /tmp/sacred-lantern-snapshot)",
+      "Bash(rm -rf /tmp/sacred-lantern-snapshot)",
+      "Bash(git status *)",
       "Bash(git diff *)",
-      "Bash(git log *)"
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch --show-current)"
     ],
     "deny": [
       "Edit(/addons/**)",

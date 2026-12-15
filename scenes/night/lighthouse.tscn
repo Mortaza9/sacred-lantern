@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/night/lighthouse.gd" id="1_lighthouse"]
+[ext_resource type="Script" path="res://scenes/night/beam.gd" id="2_beam"]
+
+[node name="Lighthouse" type="Node2D"]
+script = ExtResource("1_lighthouse")
+
+[node name="Island" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.66, 0.62, 0.56, 1)
+polygon = PackedVector2Array(-190, 176, -158, 128, -92, 112, -30, 126, 48, 108, 130, 124, 184, 164, 168, 214, 104, 244, 14, 256, -86, 246, -162, 220)
+
+[node name="Tower" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.95, 0.9, 0.82, 1)
+polygon = PackedVector2Array(-34, 12, -18, -34, 0, -44, 18, -34, 34, 12, 56, 172, 30, 182, 0, 186, -30, 182, -56, 172)
+
+[node name="Beam" type="Node2D" parent="."]
+script = ExtResource("2_beam")
+
+[node name="Cone" type="Area2D" parent="Beam"]
+collision_layer = 1
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionPolygon2D" parent="Beam/Cone"]

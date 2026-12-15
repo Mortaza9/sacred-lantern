@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/night/night.gd" id="1_night"]
+[ext_resource type="PackedScene" path="res://scenes/night/lighthouse.tscn" id="2_lighthouse"]
+[ext_resource type="Resource" path="res://data/nights/night_day1.tres" id="3_night_day1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/night_hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scenes/night/night_world.gd" id="5_world"]
+
+[node name="Night" type="Node2D"]
+script = ExtResource("1_night")
+default_night = ExtResource("3_night_day1")
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("5_world")
+
+[node name="Islands" type="Node2D" parent="."]
+
+[node name="Routes" type="Node2D" parent="."]
+
+[node name="Lighthouse" parent="." instance=ExtResource("2_lighthouse")]
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]

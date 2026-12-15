@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShipLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ship_look.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+hull_color = Color(0.13, 0.45, 0.55, 1)
+trim_color = Color(0.96, 0.92, 0.82, 1)
+deck_color = Color(0.72, 0.55, 0.36, 1)
+freeboard_ratio = 0.34
+cabin_along = -0.32
+cabin_size_ratio = Vector3(0.27, 0.46, 0.62)
+roof_color = Color(0.82, 0.27, 0.2, 1)
+mast_along = PackedFloat32Array(0.16)
+mast_height_ratio = 1.45
+has_boom = true
+crate_count = 2
+has_net = true
+lanterns = PackedVector3Array(0.16, 1.2, 0, -0.85, 0.5, 0)
