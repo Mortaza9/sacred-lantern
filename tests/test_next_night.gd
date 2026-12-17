@@ -1,6 +1,6 @@
 extends GutTest
-## Tests for what one night leaves behind: nothing carries into the next run, and nothing
-## that is saved or bought changes.
+## Tests for what one night leaves behind: the keeper keeps its coins and the next day dawns
+## with the supply boat's oil, while nothing of the night itself carries into the next one.
 
 const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
 const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
@@ -66,19 +66,20 @@ func _run_night(night: Node2D, seconds: float) -> void:
 					ship._physics_process(DELTA)
 
 
-## Plays a night that runs out of oil and saves its ship, then leaves it as "Play again" does.
+## Plays a night that runs out of oil and saves its ship, then leaves it as "Continue" does.
 func _play_a_night_and_leave_it() -> void:
 	GameState.selected_night = _schedule()
 	var night: Node2D = _add_night()
 	GameState.set_oil(1.0)
 	_run_night(night, WHOLE_NIGHT_S)
-	assert_eq(GameState.oil, 0.0)
+	assert_eq(GameState.last_night_result.oil_left_ratio, 0.0)
+	assert_eq(GameState.oil, BALANCE.oil_ration_per_day, "Dawn brings the ration to an empty tank")
 	assert_eq(GameState.last_night_result.coins, 10)
 	night.queue_free()
 	await wait_process_frames(2)
 
 
-func test_the_next_night_starts_with_a_lit_lamp_a_full_tank_and_no_score() -> void:
+func test_the_next_night_starts_with_a_lit_lamp_the_dawn_oil_and_no_score() -> void:
 	await _play_a_night_and_leave_it()
 	var night: Node2D = _add_night()
 	var lighthouse: Lighthouse = night.get_node("Lighthouse")
@@ -86,7 +87,7 @@ func test_the_next_night_starts_with_a_lit_lamp_a_full_tank_and_no_score() -> vo
 	lighthouse.set_lamp_on(false)
 	lighthouse.set_lamp_on(true)
 	assert_true(lighthouse.is_lamp_on(), "The lock from the empty tank is gone")
-	assert_eq(GameState.oil, BALANCE.tank_size)
+	assert_eq(GameState.oil, BALANCE.oil_ration_per_day)
 	var gauge: OilGauge = night.get_node("Hud/Root/SafeArea/Oil")
 	assert_false(gauge.is_empty())
 	assert_false(gauge.is_low())
@@ -103,22 +104,25 @@ func test_replaying_a_night_brings_the_same_ships_and_counts_only_that_run() -> 
 	_run_night(night, WHOLE_NIGHT_S)
 	assert_eq(GameState.last_night_result.saved, 1)
 	assert_eq(GameState.last_night_result.coins, 10)
-	assert_eq(GameState.coins, 0)
+	assert_eq(GameState.coins, 20, "Each night's coins are kept")
+	assert_eq(GameState.day, 3)
 
 
-func test_a_night_changes_no_saved_value_and_writes_no_save_file() -> void:
+func test_a_night_saves_the_day_before_it_then_the_dawn_after_it() -> void:
 	GameState.add_coins(500)
+	GameState.set_oil(30.0)
 	var before: Dictionary = GameState.to_dict().duplicate(true)
-	var had_file: bool = FileAccess.file_exists(SaveManager.SAVE_PATH)
-	var file_before: String = _save_text()
 	GameState.selected_night = _schedule()
 	var night: Node2D = _add_night()
 	(night.get_node("Lighthouse") as Lighthouse).set_lamp_on(false)
+	assert_eq_deep(JSON.parse_string(_save_text()), JSON.parse_string(JSON.stringify(before)))
 	_run_night(night, WHOLE_NIGHT_S)
 	assert_not_null(night.get_node_or_null("Results"))
-	assert_eq_deep(GameState.to_dict(), before)
-	assert_eq(FileAccess.file_exists(SaveManager.SAVE_PATH), had_file)
-	assert_eq(_save_text(), file_before)
+	var after: Dictionary = JSON.parse_string(_save_text())
+	assert_eq(int(after["day"]), 2)
+	assert_eq(int(after["coins"]), 510)
+	assert_eq(float(after["oil"]), 75.0, "30 left plus the ration, capped at the tank")
+	assert_eq(int(after["ships_saved_total"]), 1)
 
 
 func test_the_prototype_night_plays_without_the_full_game_and_unlocks_nothing() -> void:
@@ -133,9 +137,9 @@ func test_the_prototype_night_plays_without_the_full_game_and_unlocks_nothing() 
 
 
 func _save_text() -> String:
-	if not FileAccess.file_exists(SaveManager.SAVE_PATH):
+	if not FileAccess.file_exists(SaveManager.save_path):
 		return ""
-	return FileAccess.get_file_as_string(SaveManager.SAVE_PATH)
+	return FileAccess.get_file_as_string(SaveManager.save_path)
 
 
 func _finger(lighthouse: Lighthouse, index: int, offset: Vector2, pressed: bool) -> void:
@@ -177,5 +181,5 @@ func test_back_does_not_quit_while_a_night_or_its_results_are_up() -> void:
 	assert_not_null(night.get_node_or_null("Results"))
 	assert_false(get_tree().quit_on_go_back)
 	remove_child(night)
-	assert_true(get_tree().quit_on_go_back, "The picker gets the usual behaviour back")
+	assert_true(get_tree().quit_on_go_back, "The day hub gets the usual behaviour back")
 	get_tree().quit_on_go_back = before

@@ -3,7 +3,7 @@ extends Node2D
 ## phone. A perspective camera behind the lighthouse shows it out to the horizon, with sky
 ## above (see NightCamera); a taller or wider screen shows more around the same middle.
 
-## The coins earned this night changed. They are not added to GameState.
+## The coins earned this night changed. GameState gets them when the night ends.
 signal night_coins_changed(coins: int)
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/night/island.tscn")
@@ -31,6 +31,9 @@ var _over: bool = false
 ## What the screen shows of the play world, as a polygon. Ships that leave it are gone.
 var _view: PackedVector2Array
 var _projection: SeaProjection
+## The tuning with the keeper's upgrades: the beam, the lamp and the tank use it. Ships and
+## islands use the base tuning, so every night is laid out the same with or without upgrades.
+var _upgraded: Balance
 ## The tree's Back button behaviour from before this screen, put back on leaving.
 var _quit_on_go_back_before: bool = true
 
@@ -46,10 +49,11 @@ func _ready() -> void:
 	_lighthouse.position = NightRules.lighthouse_position(GameState.balance, base_size)
 	_projection = SeaProjection.new(visuals, base_size, GameState.balance.camera_depth_stretch)
 	_world.setup(_projection, GameState.balance.horizon_px)
-	_lighthouse.setup(GameState.balance, _projection)
+	_upgraded = GameState.upgraded_balance()
+	_lighthouse.setup(_upgraded, _projection)
 	var night: NightSchedule = _current_night()
-	# Refills the tank, which a loaded save may have left partly empty.
-	GameState.start_prototype_night(night)
+	# The tank holds what the day left in it: no refill.
+	GameState.begin_night(night)
 	_build_islands(GameState.night_layout)
 	_queue_ships(night)
 	_build_ship_meshes()
@@ -127,18 +131,19 @@ func _drop_ships_out_of_view() -> void:
 ## Runs before the ships are checked, so an empty tank leaves them unlit from this step.
 func _burn_oil(delta: float) -> void:
 	var lamp_on: bool = _lighthouse.is_lamp_on()
-	GameState.set_oil(NightRules.step_oil(GameState.oil, delta, lamp_on, GameState.balance))
+	GameState.set_oil(NightRules.step_oil(GameState.oil, delta, lamp_on, _upgraded))
 	if GameState.oil <= 0.0:
 		_lighthouse.lock_off()
 
 
-## Pays the ships still afloat, freezes the night where it is and shows the results over it.
+## Pays the ships still afloat, hands the night's results to GameState, which starts the next
+## day, freezes the night where it is and shows the results over it.
 func _end_night() -> void:
 	_over = true
 	for ship: Ship in _ships:
 		ship.count_as_saved()
-	var oil_left: float = GameState.oil / GameState.balance.tank_size
-	GameState.last_night_result = NightResult.new(_saved_count, _wrecked_count, _coins, oil_left)
+	var oil_left: float = GameState.oil / _upgraded.tank_size
+	GameState.finish_night(NightResult.new(_saved_count, _wrecked_count, _coins, oil_left))
 	# Releases sent from now on are not seen, so no finger may stay claimed.
 	_lighthouse.release_fingers()
 	# Stops ships, beam, gauge and touches. The results card keeps running by its own mode.

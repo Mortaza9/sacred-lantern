@@ -1,5 +1,5 @@
 extends GutTest
-## Tests for burning oil, the lamp going out at empty, the nightly refill and the gauge.
+## Tests for burning oil, the lamp going out at empty, oil carrying over from the day and the gauge.
 
 const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
@@ -65,10 +65,10 @@ func test_a_full_tank_lasts_75_seconds() -> void:
 	assert_almost_eq(_burn(BALANCE.tank_size, 75.0, true), 0.0, EPSILON)
 
 
-func test_night_refills_a_partly_empty_tank() -> void:
+func test_night_keeps_the_oil_the_day_left() -> void:
 	GameState.from_dict({"oil": 12.0})
 	_add_night()
-	assert_eq(GameState.oil, BALANCE.tank_size)
+	assert_eq(GameState.oil, 12.0)
 	assert_not_null(GameState.selected_night, "The default night is started properly")
 
 

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "brighter_flame"
+name_key = "UPGRADE_BRIGHTER_FLAME"
+description_key = "UPGRADE_BRIGHTER_FLAME_DESC"
+sort_order = 20
+max_level = 3
+coin_costs = Array[int]([80, 200, 450])
+stat = "beam_range_ratio"
+value_per_level = 0.1

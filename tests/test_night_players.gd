@@ -15,6 +15,11 @@ extends GutTest
 const BALANCE: Balance = preload("res://data/balance.tres")
 const DAY1_NIGHT: NightSchedule = preload("res://data/nights/night_day1.tres")
 const HARDER_NIGHT: NightSchedule = preload("res://data/nights/night_harder.tres")
+## The nights of the later difficulty bands, with more ships.
+const LATER_NIGHTS: Array[NightSchedule] = [
+	preload("res://data/nights/night_busy.tres"),
+	preload("res://data/nights/night_crowded.tres"),
+]
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
 const DELTA: float = 1.0 / 60.0
 ## 9:16 and 9:21 phones and a 3:4 tablet, in world pixels.
@@ -288,3 +293,15 @@ func test_a_few_seconds_of_light_get_every_ship_past_its_island() -> void:
 			assert_between(lit_s, DELTA, MOST_LIGHT_S, label)
 			assert_false(sailing.ship.is_wrecked(), label)
 			assert_gt(closest, spawn.ship_type.width_px * BALANCE.ship_size_scale * 0.5, label)
+
+
+## Days 11 and on bring more ships, but a careful keeper with the base 75-unit tank and no
+## upgrades can still save them all.
+func test_later_nights_save_every_ship_if_the_lamp_is_used_only_when_needed() -> void:
+	for night: NightSchedule in LATER_NIGHTS:
+		for layout_seed: int in SEEDS:
+			for view_size: Vector2 in VIEWS:
+				var run: Run = _play(night, layout_seed, view_size, 0.0, REACTION_S)
+				_report("%s seed %d, saves oil, %s" % [night.id, layout_seed, view_size], run)
+				assert_eq(run.wrecks.size(), 0, night.id)
+				assert_eq(run.saved, night.ships.size(), night.id)

@@ -119,7 +119,7 @@ func test_leaving_the_night_stops_the_waves() -> void:
 	assert_signal_emitted(AudioManager, "waves_stopped")
 
 
-## "Play again" leaves a finished, frozen night, which must still take its waves with it.
+## "Continue" leaves a finished, frozen night, which must still take its waves with it.
 func test_leaving_from_the_results_card_stops_the_waves() -> void:
 	var night: Node2D = _add_night([_spawn(CLEAR_START, 80.0)])
 	_run_night(night, BALANCE.first_ship_delay_s + 3.0)

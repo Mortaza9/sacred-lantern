@@ -212,7 +212,7 @@ func test_night_pays_for_the_safe_exit_and_not_for_the_wreck() -> void:
 	assert_eq(night.get_night_coins(), 10)
 	assert_signal_emit_count(night, "night_coins_changed", 1)
 	assert_eq((night.get_node("Hud/Root/SafeArea/Coins/Amount") as Label).text, "10")
-	assert_eq(GameState.coins, coins_before)
+	assert_eq(GameState.coins, coins_before + 10, "The keeper keeps the night's coins")
 
 
 func test_hud_never_takes_touches() -> void:
@@ -227,6 +227,6 @@ func test_hud_never_takes_touches() -> void:
 func test_safe_insets_are_scaled_into_view_pixels() -> void:
 	var window: Vector2 = Vector2(1440.0, 3200.0)
 	var safe: Rect2 = Rect2(0.0, 128.0, 1440.0, 3000.0)
-	var insets: Vector4 = NightHud.safe_insets(safe, window, window * 0.75)
+	var insets: Vector4 = SafeAreaMargin.safe_insets(safe, window, window * 0.75)
 	assert_eq(insets, Vector4(0.0, 96.0, 0.0, 54.0))
-	assert_eq(NightHud.safe_insets(safe, Vector2.ZERO, window), Vector4.ZERO)
+	assert_eq(SafeAreaMargin.safe_insets(safe, Vector2.ZERO, window), Vector4.ZERO)

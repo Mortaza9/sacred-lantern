@@ -9,6 +9,9 @@ Frozen inputs for the logic tests, copied from `data/` on 2026-12-14.
 | `cargo_ship.tres` | `data/ships/cargo_ship.tres` |
 | `night_hazards.tres` | A hand-made night for `test_hazard_generator.gd`: three routes (two fishing boats, one cargo ship, copied from `data/nights/`) read only these fixture ships. Islands 2 to 4, `fallback_seed` 1 (checked) |
 
+`balance.tres` gained the Milestone 2 economy fields (`oil_ration_per_day` 50, `starting_coins` 0,
+`oil_buy_step_units` 10) on 2026-12-15, for `test_economy.gd` and the day screens.
+
 Logic tests read these instead of `data/`, so tuning the game never changes their results.
 Do not tune these files, and do not update them to follow `data/`: they do not need to match
 `data/` or `docs/SPEC.md`. Change a value here only when a test needs a different input,

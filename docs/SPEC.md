@@ -33,7 +33,7 @@ All numbers are starting values: tune them in `data/balance.tres`, not in code.
 
 | Property | Start | Max (upgraded) |
 | --- | --- | --- |
-| Cone angle | 30 deg | 50 deg |
+| Cone angle | 30 deg | 51 deg |
 | Range | 60% of screen height | 90% |
 | Rotation speed | 180 deg/s, eased | 270 deg/s |
 | Oil use while lit | 1 unit/s | 0.6 units/s |
@@ -55,6 +55,8 @@ A ship is lit if any part of it touches the cone. Islands and rocks cast no shad
 
 ### Oil
 
+- Oil carries over from night to night. Each dawn a supply boat brings 50 units free, up to
+  the tank size, so a keeper can always light the lamp; more is bought in the shop.
 - Running out turns the lamp off for the rest of the night.
 - Target: most nights end with 10 to 30% of the tank left.
 - The gauge starts warning at 10% of the tank.
@@ -79,7 +81,7 @@ Activities: Shop, Repairs, Mailbox, Island view. Big "Light the lamp" button sta
 | Resource | Earned by | Spent on |
 | --- | --- | --- |
 | Coins | Ships passing safely | Oil, upgrades, decorations |
-| Oil | Bought: 10 coins per 10 units | Burned at night |
+| Oil | Free daily ration of 50 units (up to the tank), then bought: 10 coins per 10 units | Burned at night |
 | Driftwood | After storms and wrecks | Repairs, some upgrades |
 
 ### Upgrades (8 upgrades, 16 levels)
@@ -105,9 +107,12 @@ Island stages by total ships saved: Bare rock (0), Keeper's home (50), Harbour l
 - Full upgrade set (~4,000 coins) reached around day 30-35 (~3 hours of play).
 - The player can afford one meaningful purchase almost every day.
 
-**Open problem, to solve in Milestone 2:** early nights lose money. A perfect day-1 night pays about
-38 coins (4 fishing boats plus bonus), below the 40-80 target, while hitting the oil target costs
-about 52 to 68 coins of oil.
+**Early nights (solved in Milestone 2):** a perfect day-1 night pays 40 coins (4 fishing boats,
+each round(8 x 1.2) = 10). Hitting the oil target burns 52 to 68 units; the free dawn ration of
+50 covers most of it, so the night nets about +22 to +38 coins.
+
+**Still open:** with today's rewards the full upgrade set (~4,180 coins) comes around day 45,
+not day 30-35. Milestone 4 income (events, rowboat, later ships) should close the gap; retune then.
 
 ## Milestone 1 prototype
 

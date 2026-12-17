@@ -173,7 +173,7 @@ func test_afloat_ship_that_was_in_high_danger_gets_no_bonus() -> void:
 	assert_eq(night.get_night_coins(), FISHING_BOAT.reward)
 
 
-func test_result_holds_this_nights_values_only() -> void:
+func test_result_holds_this_nights_values_and_the_keeper_keeps_its_coins() -> void:
 	GameState.add_coins(500)
 	var night: Node2D = _add_night([_spawn(CLEAR_START, 80.0)])
 	GameState.set_oil(BALANCE.tank_size * 0.4)
@@ -183,7 +183,7 @@ func test_result_holds_this_nights_values_only() -> void:
 	assert_eq(result.wrecked, 0)
 	assert_eq(result.coins, 10)
 	assert_almost_eq(result.oil_left_ratio, 0.4, EPSILON)
-	assert_eq(GameState.coins, 500)
+	assert_eq(GameState.coins, 510)
 	assert_false(GameState.to_dict().has("last_night_result"))
 
 
@@ -209,7 +209,7 @@ func test_card_shows_the_result_in_english_and_french() -> void:
 	GameState.last_night_result = NightResult.new(3, 1, 28, 0.256)
 	var expected: Dictionary = {
 		"en":
-		["Dawn", "Ships saved: 3", "Ships wrecked: 1", "Coins: 28", "Oil left: 26%", "Play again"],
+		["Dawn", "Ships saved: 3", "Ships wrecked: 1", "Coins: 28", "Oil left: 26%", "Continue"],
 		"fr":
 		[
 			"L'aube",
@@ -217,7 +217,7 @@ func test_card_shows_the_result_in_english_and_french() -> void:
 			"Navires échoués : 1",
 			"Pièces : 28",
 			"Huile restante : 26 %",
-			"Rejouer",
+			"Continuer",
 		],
 	}
 	for locale: String in expected:
@@ -227,7 +227,7 @@ func test_card_shows_the_result_in_english_and_french() -> void:
 		var shown: Array[String] = []
 		for line: String in ["Title", "Saved", "Wrecked", "Coins", "Oil"]:
 			shown.append(_line(card, line))
-		shown.append((card.get_node("Root/Center/Card/Lines/PlayAgain") as Button).text)
+		shown.append((card.get_node("Root/Center/Card/Lines/Continue") as Button).text)
 		assert_eq(shown, Array(expected[locale], TYPE_STRING, "", null), locale)
 
 
@@ -241,7 +241,7 @@ func _add_screen() -> SubViewport:
 
 func _add_card_to(screen: SubViewport) -> Results:
 	var card: Results = RESULTS_SCENE.instantiate()
-	card.play_again_scene = ""
+	card.next_scene = ""
 	screen.add_child(card)
 	watch_signals(card)
 	return card
@@ -263,18 +263,18 @@ func _remove_card(screen: SubViewport, card: Results) -> void:
 	autofree(card)
 
 
-## The centre of the "Play again" button once the card is laid out.
+## The centre of the "Continue" button once the card is laid out.
 func _button_centre(screen: SubViewport) -> Vector2:
 	var card: Results = _add_card_to(screen)
 	await wait_process_frames(2)
-	var button: Button = card.get_node("Root/Center/Card/Lines/PlayAgain")
+	var button: Button = card.get_node("Root/Center/Card/Lines/Continue")
 	var centre: Vector2 = button.get_global_rect().get_center()
 	assert_gte(button.size.y, 144.0, "At least 48 dp")
 	_remove_card(screen, card)
 	return centre
 
 
-func test_play_again_ignores_the_finger_already_down_and_an_instant_tap() -> void:
+func test_continue_ignores_the_finger_already_down_and_an_instant_tap() -> void:
 	var screen: SubViewport = _add_screen()
 	var centre: Vector2 = await _button_centre(screen)
 	# The finger goes down on the night and lifts over the button, long after the card came.
@@ -282,13 +282,13 @@ func test_play_again_ignores_the_finger_already_down_and_an_instant_tap() -> voi
 	var card: Results = _add_card_to(screen)
 	await wait_seconds(BALANCE.results_input_delay_s + 0.2)
 	_mouse(screen, centre, false)
-	assert_signal_not_emitted(card, "play_again_chosen")
+	assert_signal_not_emitted(card, "continue_chosen")
 	_mouse(screen, centre, true)
 	_mouse(screen, centre, false)
-	assert_signal_emit_count(card, "play_again_chosen", 1)
+	assert_signal_emit_count(card, "continue_chosen", 1)
 	_remove_card(screen, card)
 	card = _add_card_to(screen)
 	await wait_process_frames(2)
 	_mouse(screen, centre, true)
 	_mouse(screen, centre, false)
-	assert_signal_not_emitted(card, "play_again_chosen")
+	assert_signal_not_emitted(card, "continue_chosen")

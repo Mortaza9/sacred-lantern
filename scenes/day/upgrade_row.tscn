@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/day/upgrade_row.gd" id="1_row"]
+
+[node name="UpgradeRow" type="HBoxContainer"]
+theme_override_constants/separation = 32
+script = ExtResource("1_row")
+
+[node name="Texts" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Texts"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+autowrap_mode = 3
+
+[node name="Effect" type="Label" parent="Texts"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+autowrap_mode = 3
+
+[node name="Level" type="Label" parent="Texts"]
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.75)
+theme_override_font_sizes/font_size = 40
+
+[node name="Buy" type="Button" parent="."]
+custom_minimum_size = Vector2(300, 160)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 48
