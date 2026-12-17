@@ -43,7 +43,7 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
 
 - [ ] Final art and audio for days 1 to 3 (smooth vector style)
 - [x] Rain weather
-- [ ] First 5 letters
+- [x] First 5 letters
 - [x] Settings screen (volume, haptics, language)
 - [ ] iOS test build
 - [ ] First outside playtest with 5 to 10 players
