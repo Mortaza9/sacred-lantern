@@ -39,3 +39,87 @@ UPGRADE_SMOOTH_GEARS,Smooth gears,Engrenages huilés
 UPGRADE_SMOOTH_GEARS_DESC,The beam turns 45°/s faster.,Le faisceau tourne 45°/s plus vite.
 NIGHT_BUSY,Crowded waters,Eaux encombrées
 NIGHT_CROWDED,Harbour rush,Ruée vers le port
+DAY_FORECAST,Tonight: %s,Cette nuit : %s
+WEATHER_CLEAR,Clear,Ciel clair
+WEATHER_RAIN,Rain,Pluie
+UI_BACK,Back,Retour
+UI_MAILBOX_NEW,Mailbox (%d),Courrier (%d)
+MAIL_EMPTY,No letters yet. Sailors write to the keeper who keeps them safe.,Pas encore de lettres. Les marins écrivent au gardien qui veille sur eux.
+MAIL_UNREAD,%s  •  new,%s  •  nouveau
+SETTINGS_MUSIC,Music,Musique
+SETTINGS_EFFECTS,Sound effects,Effets sonores
+SETTINGS_HAPTICS,Vibration,Vibration
+SETTINGS_LANGUAGE,Language,Langue
+LANGUAGE_NAME,English,Français
+LETTER_FISHERMAN_01_SENDER,"Ansel, fisherman","Ansel, pêcheur"
+LETTER_FISHERMAN_01_BODY,"Dear new keeper,
+
+Welcome to the rock. I am Ansel, and I fish these waters before dawn. My little girl, Pia, watches your light from our kitchen window. She says it winks at her. I told her it only does that for good girls.
+
+Keep it burning, and we will keep coming home.
+
+Ansel","Au nouveau gardien,
+
+Bienvenue sur le rocher. Je suis Ansel, et je pêche dans ces eaux avant l'aube. Ma petite Pia regarde votre lumière depuis la fenêtre de notre cuisine. Elle dit qu'elle lui fait un clin d'œil. Je lui ai répondu qu'elle ne le fait que pour les enfants sages.
+
+Gardez-la allumée, et nous rentrerons toujours.
+
+Ansel"
+LETTER_PREVIOUS_KEEPER_01_SENDER,A note in the lamp room,Un mot dans la salle de la lampe
+LETTER_PREVIOUS_KEEPER_01_BODY,"You find a pencilled note tucked behind the lamp's brass plate. The writing is neat, and a little faded.
+
+The lamp sulks in damp weather. Hum to it. Any tune will do. Oil is never enough, so be gentle with it.
+
+Good luck, whoever you are.
+
+M.","Vous trouvez un mot au crayon glissé derrière la plaque de cuivre de la lampe. L'écriture est soignée, un peu effacée.
+
+La lampe boude quand il pleut. Fredonnez-lui un air, n'importe lequel. L'huile ne suffit jamais, alors ménagez-la.
+
+Bonne chance, qui que vous soyez.
+
+M."
+LETTER_WRECK_01_SENDER,The harbour master,Le capitaine de port
+LETTER_WRECK_01_BODY,"Keeper,
+
+One of ours went onto the rocks last night. The crew got ashore, wet and cross, but the boat is a sorry sight. I will not pretend I am pleased.
+
+Still, the rocks were there before you, and they will be there after. Trim the wick, mind the beam, and try again tonight.
+
+The Harbour Master","Gardien,
+
+L'un des nôtres s'est échoué sur les rochers la nuit dernière. L'équipage a regagné la rive, trempé et de mauvaise humeur, mais le bateau fait peine à voir. Je ne ferai pas semblant d'être content.
+
+Cela dit, les rochers étaient là avant vous et y seront encore après. Taillez la mèche, surveillez le faisceau, et recommencez ce soir.
+
+Le capitaine de port"
+LETTER_CAPTAIN_01_SENDER,The cargo captain,Le capitaine du cargo
+LETTER_CAPTAIN_01_BODY,"Keeper,
+
+Captain Roke, of the Iron Gull. We carry salt past your rock from tonight, rain or no rain. I dislike rain. I dislike fuss more. Keep the light steady and I will not complain.
+
+Your light is not the worst I have met. Do not let it go to your head.
+
+Roke","Gardien,
+
+Capitaine Roke, du Goéland de fer. Dès ce soir, nous transportons du sel devant votre rocher, qu'il pleuve ou non. Je n'aime pas la pluie. J'aime encore moins les histoires. Gardez la lumière stable et je ne dirai rien.
+
+Votre lumière n'est pas la pire que j'aie croisée. Ne vous montez pas la tête.
+
+Roke"
+LETTER_FISHERMAN_02_SENDER,"Ansel, fisherman","Ansel, pêcheur"
+LETTER_FISHERMAN_02_BODY,"Dear keeper,
+
+Ten ships home, so the harbour says. Pia counted them in chalk on our kitchen wall. Her mother, Marit, scolded her for the mess, then added a tally of her own.
+
+There is a loaf for you on the supply boat. Marit says no keeper can live on lamp oil.
+
+Ansel","Cher gardien,
+
+Dix navires rentrés, à ce que dit le port. Pia les a comptés à la craie sur le mur de notre cuisine. Sa mère, Marit, l'a grondée pour le dégât, puis a ajouté un trait de sa main.
+
+Il y a un pain pour vous sur le bateau de ravitaillement. Marit dit qu'aucun gardien ne vit d'huile de lampe.
+
+Ansel"
+UI_ON,On,Activée
+UI_OFF,Off,Désactivée

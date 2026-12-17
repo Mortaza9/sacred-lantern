@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Letter" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/letter.gd" id="1_letter"]
+
+[resource]
+script = ExtResource("1_letter")
+id = "captain_01"
+sender_key = "LETTER_CAPTAIN_01_SENDER"
+body_key = "LETTER_CAPTAIN_01_BODY"
+thread = "captain"
+unlock_condition = "day:4"
+sort_order = 40

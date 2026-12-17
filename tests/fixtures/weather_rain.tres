@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Weather" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather.gd" id="1_weather"]
+
+[resource]
+script = ExtResource("1_weather")
+id = "rain"
+name_key = "WEATHER_RAIN"
+first_day = 4
+guaranteed_day = 4
+chance = 0.25
+beam_range_multiplier = 0.9

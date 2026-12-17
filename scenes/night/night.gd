@@ -31,8 +31,9 @@ var _over: bool = false
 ## What the screen shows of the play world, as a polygon. Ships that leave it are gone.
 var _view: PackedVector2Array
 var _projection: SeaProjection
-## The tuning with the keeper's upgrades: the beam, the lamp and the tank use it. Ships and
-## islands use the base tuning, so every night is laid out the same with or without upgrades.
+## The tuning with the keeper's upgrades and the weather: the beam, the lamp and the tank use
+## it. Ships use the base tuning, and islands the base tuning with the weather, so every night
+## is laid out the same with or without upgrades.
 var _upgraded: Balance
 ## The tree's Back button behaviour from before this screen, put back on leaving.
 var _quit_on_go_back_before: bool = true
@@ -48,12 +49,13 @@ func _ready() -> void:
 	var base_size: Vector2 = NightRules.base_size()
 	_lighthouse.position = NightRules.lighthouse_position(GameState.balance, base_size)
 	_projection = SeaProjection.new(visuals, base_size, GameState.balance.camera_depth_stretch)
-	_world.setup(_projection, GameState.balance.horizon_px)
-	_upgraded = GameState.upgraded_balance()
-	_lighthouse.setup(_upgraded, _projection)
 	var night: NightSchedule = _current_night()
-	# The tank holds what the day left in it: no refill.
+	# The tank holds what the day left in it: no refill. Picks the weather too.
 	GameState.begin_night(night)
+	var look: WeatherLook = _weather_look()
+	_world.setup(_projection, GameState.balance.horizon_px, look)
+	_upgraded = GameState.night_balance()
+	_lighthouse.setup(_upgraded, _projection)
 	_build_islands(GameState.night_layout)
 	_queue_ships(night)
 	_build_ship_meshes()
@@ -61,6 +63,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_update_view)
 	_update_view()
 	AudioManager.start_waves()
+	AudioManager.start_weather(look.ambience if look != null else null)
 
 
 ## Android's Back button, and the edge swipe that stands for it, must not close the game here.
@@ -74,6 +77,7 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	get_tree().quit_on_go_back = _quit_on_go_back_before
 	AudioManager.stop_waves()
+	AudioManager.stop_weather()
 	GameState.night_layout = null
 
 
@@ -111,6 +115,11 @@ func get_night_coins() -> int:
 
 func _current_night() -> NightSchedule:
 	return GameState.selected_night if GameState.selected_night != null else default_night
+
+
+func _weather_look() -> WeatherLook:
+	var weather: Weather = GameState.selected_weather
+	return weather.look if weather != null else null
 
 
 func _update_view() -> void:

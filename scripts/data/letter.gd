@@ -6,4 +6,8 @@ extends Resource
 @export var sender_key: String = ""
 @export var body_key: String = ""  ## Translation key; text lives in translations.csv
 @export var thread: String = ""  ## fisherman, captain, previous_keeper, wreck
-@export var unlock_condition: String = ""  ## e.g. ships_saved:10, first_fog, day:40
+## "<counter>:<N>": arrives once the counter reaches N. Counters: day, ships_saved, wrecks
+## (see LetterRules).
+@export var unlock_condition: String = ""
+## Where the mailbox lists it among arrived letters: lowest first.
+@export var sort_order: int = 0

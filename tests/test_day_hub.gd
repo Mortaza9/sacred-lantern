@@ -72,15 +72,19 @@ func test_coins_follow_game_state() -> void:
 	assert_eq((_node(hub, "TopBar/Coins/Amount") as Label).text, "12")
 
 
-func test_activities_are_large_and_only_the_shop_is_open() -> void:
+func test_activities_are_large_and_only_repairs_are_closed() -> void:
 	var hub: DayHub = _add_hub()
 	for name: String in [
-		"Activities/Shop", "Activities/Repairs", "Activities/Mailbox", "LightLamp"
+		"Activities/Shop",
+		"Activities/Repairs",
+		"Activities/Mailbox",
+		"LightLamp",
+		"TopBar/Settings"
 	]:
 		assert_gte((_node(hub, name) as Button).custom_minimum_size.y, MIN_TOUCH_PX, name)
 	assert_false((_node(hub, "Activities/Shop") as Button).disabled)
 	assert_true((_node(hub, "Activities/Repairs") as Button).disabled)
-	assert_true((_node(hub, "Activities/Mailbox") as Button).disabled)
+	assert_false((_node(hub, "Activities/Mailbox") as Button).disabled)
 
 
 func test_shop_button_opens_the_shop() -> void:

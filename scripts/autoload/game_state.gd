@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# It owns every piece of lasting state (CLAUDE.md), so it has more entry points than most.
 extends Node
 ## Single owner of all lasting game state. Scenes read and change state here,
 ## and listen to its signals. SaveManager serializes it with to_save_dict / from_dict.
@@ -9,21 +11,31 @@ signal day_started(day: int)
 signal phase_changed(phase: Phase)
 ## Something was bought in the shop. SaveManager saves on it.
 signal purchase_made
+## A letter was opened for the first time. SaveManager saves on it.
+signal letter_read(letter_id: String)
 
 enum Phase { DAY, NIGHT }
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const UPGRADES_DIR: String = "res://data/upgrades"
 const NIGHTS_DIR: String = "res://data/nights"
+const WEATHER_DIR: String = "res://data/weather"
+const LETTERS_DIR: String = "res://data/letters"
 ## Less room than this in the tank counts as none, so float leftovers never sell free oil.
 const FULL_EPSILON: float = 0.01
 
 var balance: Balance = preload("res://data/balance.tres")
+## The player's settings. Not part of a game: SaveManager keeps them in their own file.
+var settings: GameSettings = (
+	(preload("res://data/default_settings.tres") as GameSettings).duplicate()
+)
 var day: int = 1
 var coins: int = 0
 var oil: float = balance.tank_size
 var driftwood: int = 0
 var ships_saved_total: int = 0
+## Every ship that ran aground in this game. Wreck letters arrive on it.
+var wrecks_total: int = 0
 ## Upgrade id -> current level (0 = not bought).
 var upgrade_levels: Dictionary = {}
 var letters_read: Array[String] = []
@@ -33,12 +45,16 @@ var run_seed: int = 0
 ## Every upgrade and night in data/. Tests may replace them.
 var upgrades: Array[Upgrade] = []
 var nights: Array[NightSchedule] = []
+var weathers: Array[Weather] = []
+var letters: Array[Letter] = []
 ## Whether a night is being played. Not saved: a game always loads into the day.
 var phase: Phase = Phase.DAY
 ## Oil the supply boat brought this dawn, for the day hub. Not saved.
 var last_ration: float = 0.0
 ## The night being played. Not saved.
 var selected_night: NightSchedule
+## The weather of the night being played. Not saved: the day and run_seed pick it again.
+var selected_weather: Weather
 ## This night's islands, placed at random as it starts. Not saved.
 var night_layout: HazardLayout
 ## The night that just ended, for the results card. Not saved.
@@ -51,6 +67,10 @@ func _ready() -> void:
 	upgrades.assign(ContentLoader.load_all(UPGRADES_DIR))
 	upgrades.sort_custom(func(a: Upgrade, b: Upgrade) -> bool: return a.sort_order < b.sort_order)
 	nights.assign(ContentLoader.load_all(NIGHTS_DIR))
+	weathers.assign(ContentLoader.load_all(WEATHER_DIR))
+	letters.assign(ContentLoader.load_all(LETTERS_DIR))
+	settings.changed.connect(_apply_locale)
+	_apply_locale()
 
 
 func add_coins(amount: int) -> void:
@@ -93,6 +113,34 @@ func tank_space() -> float:
 ## Tonight's night for this day of this game.
 func tonight() -> NightSchedule:
 	return NightPlanner.pick(nights, day, run_seed, balance.difficulty_cap_day)
+
+
+## Tonight's weather for this day of this game. The day hub shows it as the forecast.
+func tonight_weather() -> Weather:
+	return WeatherRules.pick(weathers, day, run_seed, balance.difficulty_cap_day)
+
+
+## The tuning the night plays with: the upgrades, then the weather on top.
+func night_balance() -> Balance:
+	return WeatherRules.apply(upgraded_balance(), selected_weather)
+
+
+## Letters in the mailbox, in the order it lists them: all that have arrived, or only those
+## not read yet.
+func mailbox_letters(unread_only: bool = false) -> Array[Letter]:
+	var counters: Dictionary = {
+		"day": day, "ships_saved": ships_saved_total, "wrecks": wrecks_total
+	}
+	var arrived: Array[Letter] = LetterRules.arrived(letters, counters)
+	return LetterRules.unread(arrived, letters_read) if unread_only else arrived
+
+
+## Marks a letter read. Reading it again changes nothing and emits nothing.
+func mark_letter_read(letter_id: String) -> void:
+	if letter_id.is_empty() or letter_id in letters_read:
+		return
+	letters_read.append(letter_id)
+	letter_read.emit(letter_id)
 
 
 func start_next_day() -> void:
@@ -140,14 +188,18 @@ func buy_upgrade(upgrade: Upgrade) -> bool:
 
 
 ## The night starts: saving now keeps the day as it was, so a night cut short is replayed.
-## Places the night's islands, unless a layout made for this night, or one made by hand as
-## tests do, is already set.
+## Picks tonight's weather unless one is already set, as tests do. Places the night's islands,
+## unless a layout made for this night, or one made by hand as tests do, is already set. They
+## are placed for the weather's beam, so every ship can be reached on a rainy night too.
 func begin_night(schedule: NightSchedule) -> void:
 	_before_night = to_dict()
 	selected_night = schedule
+	if selected_weather == null:
+		selected_weather = tonight_weather()
 	var fits: bool = night_layout != null and night_layout.night_id in ["", schedule.id]
 	if not fits:
-		night_layout = HazardGenerator.generate(schedule, balance, randi())
+		var layout_balance: Balance = WeatherRules.apply(balance, selected_weather)
+		night_layout = HazardGenerator.generate(schedule, layout_balance, randi())
 	phase = Phase.NIGHT
 	phase_changed.emit(phase)
 
@@ -158,10 +210,12 @@ func finish_night(result: NightResult) -> void:
 	last_night_result = result
 	add_coins(result.coins)
 	ships_saved_total += result.saved
+	wrecks_total += result.wrecked
 	start_next_day()
 	var before: float = oil
 	set_oil(EconomyRules.dawn_oil(oil, tank_size(), balance))
 	last_ration = oil - before
+	selected_weather = null
 	_before_night = {}
 	phase = Phase.DAY
 	phase_changed.emit(phase)
@@ -182,6 +236,7 @@ func to_dict() -> Dictionary:
 		"oil": oil,
 		"driftwood": driftwood,
 		"ships_saved_total": ships_saved_total,
+		"wrecks_total": wrecks_total,
 		"upgrade_levels": upgrade_levels.duplicate(),
 		"letters_read": letters_read.duplicate(),
 		"run_seed": run_seed,
@@ -195,6 +250,7 @@ func from_dict(data: Dictionary) -> void:
 	coins = maxi(int(_read_number(data, "coins", 0.0)), 0)
 	driftwood = maxi(int(_read_number(data, "driftwood", 0.0)), 0)
 	ships_saved_total = maxi(int(_read_number(data, "ships_saved_total", 0.0)), 0)
+	wrecks_total = maxi(int(_read_number(data, "wrecks_total", 0.0)), 0)
 	upgrade_levels = {}
 	var levels: Variant = data.get("upgrade_levels", {})
 	if levels is Dictionary:
@@ -202,9 +258,9 @@ func from_dict(data: Dictionary) -> void:
 			if levels[key] is float or levels[key] is int:
 				upgrade_levels[str(key)] = int(levels[key])
 	letters_read.clear()
-	var letters: Variant = data.get("letters_read", [])
-	if letters is Array:
-		for letter: Variant in letters:
+	var saved_letters: Variant = data.get("letters_read", [])
+	if saved_letters is Array:
+		for letter: Variant in saved_letters:
 			if letter is String:
 				letters_read.append(letter)
 	run_seed = int(_read_number(data, "run_seed", 0.0))
@@ -212,6 +268,14 @@ func from_dict(data: Dictionary) -> void:
 	phase = Phase.DAY
 	_before_night = {}
 	last_ration = 0.0
+	selected_weather = null
+
+
+## The game's language: the chosen one, or the phone's when none is chosen.
+func _apply_locale() -> void:
+	var wanted: String = settings.locale if not settings.locale.is_empty() else OS.get_locale()
+	if TranslationServer.get_locale() != wanted:
+		TranslationServer.set_locale(wanted)
 
 
 ## A number from a save, or the fallback when it is missing or not a number.

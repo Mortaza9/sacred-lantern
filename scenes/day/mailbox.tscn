@@ -1,0 +1,152 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/day/mailbox.gd" id="1_mailbox"]
+[ext_resource type="Script" path="res://scenes/ui/back_guard.gd" id="2_back"]
+[ext_resource type="Script" path="res://scenes/ui/safe_area_margin.gd" id="3_safe"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
+content_margin_left = 64.0
+content_margin_top = 64.0
+content_margin_right = 64.0
+content_margin_bottom = 56.0
+bg_color = Color(0.98, 0.94, 0.85, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.72, 0.6, 0.44, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 12
+
+[node name="Mailbox" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mailbox")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.09, 0.55)
+
+[node name="Center" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_safe")
+edge_margin_px = 48.0
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+
+[node name="Lines" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Title" type="Label" parent="Center/Panel/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+horizontal_alignment = 1
+
+[node name="Empty" type="Label" parent="Center/Panel/Lines"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/Lines"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+scroll_deadzone = 24
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel/Lines/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 28
+
+[node name="List" type="VBoxContainer" parent="Center/Panel/Lines/Scroll/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 28
+
+[node name="Close" type="Button" parent="Center/Panel/Lines"]
+custom_minimum_size = Vector2(0, 168)
+layout_mode = 2
+
+[node name="Reader" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Reader"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.09, 0.45)
+
+[node name="Center" type="MarginContainer" parent="Reader"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_safe")
+edge_margin_px = 80.0
+
+[node name="Paper" type="PanelContainer" parent="Reader/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
+
+[node name="Lines" type="VBoxContainer" parent="Reader/Center/Paper"]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="Sender" type="Label" parent="Reader/Center/Paper/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 60
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Reader/Center/Paper/Lines"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+scroll_deadzone = 24
+
+[node name="Body" type="Label" parent="Reader/Center/Paper/Lines/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.12, 0.1, 0.09, 1)
+theme_override_font_sizes/font_size = 50
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="Reader/Center/Paper/Lines"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+
+[node name="BackGuard" type="Node" parent="."]
+script = ExtResource("2_back")

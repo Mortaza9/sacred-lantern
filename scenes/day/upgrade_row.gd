@@ -18,8 +18,17 @@ func _ready() -> void:
 
 func setup(u: Upgrade) -> void:
 	upgrade = u
-	_name.text = tr(u.name_key)
-	_effect.text = tr(u.description_key)
+	_apply_texts()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and upgrade != null:
+		_apply_texts()
+
+
+func _apply_texts() -> void:
+	_name.text = tr(upgrade.name_key)
+	_effect.text = tr(upgrade.description_key)
 
 
 ## cost is -1 at the top level.

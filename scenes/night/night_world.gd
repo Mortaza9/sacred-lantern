@@ -12,17 +12,32 @@ var _sky: MeshInstance3D
 var _sky_mesh: QuadMesh
 var _sky_material: ShaderMaterial
 var _horizon_px: float = 0.0
+## Tonight's weather look. Null is the plain night of visuals.tres.
+var _weather: WeatherLook
+## Only on rainy nights.
+var _rain: RainView
 
 
-## horizon_px is the play world y where the sea ends and the sky stands.
-func setup(projection: SeaProjection, horizon_px: float) -> void:
+## horizon_px is the play world y where the sea ends and the sky stands. weather changes the
+## sky and light of the plain night, and brings rain; null keeps the plain night.
+func setup(projection: SeaProjection, horizon_px: float, weather: WeatherLook = null) -> void:
 	_projection = projection
 	_horizon_px = horizon_px
+	_weather = weather
 	var look: Visuals = projection.visuals
 	_add_camera()
 	_add_sky_light(look)
 	_add_sea(look)
 	_add_sky(look)
+	if weather != null and weather.rain_amount > 0.0:
+		_rain = RainView.new()
+		_rain.setup(weather)
+		_camera.add_child(_rain)
+
+
+## The rain in front of the camera, or null on a dry night.
+func get_rain() -> RainView:
+	return _rain
 
 
 ## Puts the 3D camera where camera says, and makes the sky tall enough for this screen.
@@ -33,6 +48,9 @@ func fit_view(camera: NightCamera) -> void:
 	_camera.near = _projection.units(camera.eye_height_px * 0.25)
 	_camera.far = reach * 4.0
 	_fit_sky(camera.sky_height_px() + _projection.visuals.sky_margin_px)
+	if _rain != null:
+		var size: Vector2 = get_viewport().get_visible_rect().size
+		_rain.fit(_camera.fov, size.x / maxf(size.y, 1.0), _camera.near)
 
 
 func _add_camera() -> void:
@@ -49,13 +67,15 @@ func _add_sky_light(look: Visuals) -> void:
 	environment.background_color = look.background_color
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = look.ambient_color
-	environment.ambient_light_energy = look.ambient_energy
+	environment.ambient_light_energy = (
+		look.ambient_energy * (_weather.ambient_energy_scale if _weather != null else 1.0)
+	)
 	var holder: WorldEnvironment = WorldEnvironment.new()
 	holder.environment = environment
 	add_child(holder)
 	var moon: DirectionalLight3D = DirectionalLight3D.new()
 	moon.light_color = look.moon_color
-	moon.light_energy = look.moon_energy
+	moon.light_energy = look.moon_energy * (_weather.moon_energy_scale if _weather != null else 1.0)
 	moon.rotation_degrees = look.moon_rotation_deg
 	add_child(moon)
 
@@ -90,14 +110,21 @@ func _add_sky(look: Visuals) -> void:
 	_sky_material.shader = SKY_SHADER
 	_sky_material.set_shader_parameter("top_color", look.sky_top_color)
 	_sky_material.set_shader_parameter("horizon_color", look.sky_horizon_color)
-	_sky_material.set_shader_parameter("cloud_color", look.cloud_color)
+	var clouds: Color = _weather.cloud_color if _weather != null else look.cloud_color
+	_sky_material.set_shader_parameter("cloud_color", clouds)
 	_sky_material.set_shader_parameter("moon_color", look.sky_moon_color)
 	_sky_material.set_shader_parameter("moon_at", look.sky_moon_at)
 	_sky_material.set_shader_parameter("moon_radius_px", look.sky_moon_radius_px)
 	_sky_material.set_shader_parameter("crescent_offset", look.sky_crescent_offset)
 	_sky_material.set_shader_parameter("cloud_speed", look.cloud_speed)
-	_sky_material.set_shader_parameter("cloud_cover", look.cloud_cover)
-	_sky_material.set_shader_parameter("star_amount", look.star_amount)
+	var cover: float = _weather.cloud_cover if _weather != null else look.cloud_cover
+	_sky_material.set_shader_parameter("cloud_cover", cover)
+	_sky_material.set_shader_parameter(
+		"star_amount", look.star_amount * (_weather.star_scale if _weather != null else 1.0)
+	)
+	_sky_material.set_shader_parameter(
+		"moon_alpha", _weather.moon_alpha if _weather != null else 1.0
+	)
 	_sky_mesh.material = _sky_material
 	_sky = MeshInstance3D.new()
 	_sky.name = "Sky"

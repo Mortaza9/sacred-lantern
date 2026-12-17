@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/day/day_hub.gd" id="1_hub"]
 [ext_resource type="Theme" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://scenes/ui/oil_gauge.gd" id="4_oil"]
 [ext_resource type="Script" path="res://scenes/ui/coin_icon.gd" id="5_coin"]
 [ext_resource type="PackedScene" path="res://scenes/day/shop.tscn" id="6_shop"]
+[ext_resource type="PackedScene" path="res://scenes/day/mailbox.tscn" id="7_mailbox"]
+[ext_resource type="PackedScene" path="res://scenes/settings/settings.tscn" id="8_settings"]
+[ext_resource type="Texture2D" uid="uid://c26qhgy7vbsch" path="res://art/icons/gear.svg" id="9_gear"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -115,6 +118,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 72
 text = "0"
 
+[node name="Settings" type="Button" parent="SafeArea/Layout/TopBar"]
+custom_minimum_size = Vector2(144, 144)
+layout_mode = 2
+size_flags_vertical = 4
+icon = ExtResource("9_gear")
+icon_alignment = 1
+
 [node name="Day" type="Label" parent="SafeArea/Layout"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 132
@@ -125,6 +135,23 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Forecast" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Layout/Forecast"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="SafeArea/Layout/Forecast"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
 
 [node name="Space" type="Control" parent="SafeArea/Layout"]
 layout_mode = 2
@@ -159,5 +186,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 80
 
 [node name="Shop" parent="." instance=ExtResource("6_shop")]
+visible = false
+layout_mode = 1
+
+[node name="Mailbox" parent="." instance=ExtResource("7_mailbox")]
+visible = false
+layout_mode = 1
+
+[node name="SettingsScreen" parent="." instance=ExtResource("8_settings")]
 visible = false
 layout_mode = 1

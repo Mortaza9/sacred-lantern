@@ -127,6 +127,10 @@ extends Resource
 ## Time the results card ignores "Continue", so a tap meant for the night cannot press it.
 @export var results_input_delay_s: float = 0.6
 
+@export_group("Settings")
+## Settings are written this long after the last change, so dragging a slider writes once.
+@export var settings_save_delay_s: float = 0.5
+
 @export_group("Economy")
 @export var oil_price_per_10_units: int = 10
 ## Oil the supply boat brings free each dawn, up to the (upgraded) tank size.
