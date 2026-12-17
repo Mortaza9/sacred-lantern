@@ -110,6 +110,7 @@ func test_weather_matches_spec_table() -> void:
 	_assert_spec(RAIN_WEATHER.beam_range_multiplier, 0.9, "Weather: rain, beam range -10%")
 	_assert_spec(RAIN_WEATHER.chance, 0.25, "Weather: rain 25% of nights after unlock")
 	_assert_spec(RAIN_WEATHER.first_day, 4.0, "Difficulty curve: rain is new on days 4-10")
+	_assert_spec(RAIN_WEATHER.guaranteed_day, 4.0, "Weather: day 4 is always rainy")
 	_assert_spec(CLEAR_WEATHER.chance, 0.5, "Weather: clear 50% of nights")
 	_assert_spec(CLEAR_WEATHER.beam_range_multiplier, 1.0, "Weather: clear is normal")
 	_assert_spec(CLEAR_WEATHER.first_day, 1.0, "Difficulty curve: clear from days 1-3")

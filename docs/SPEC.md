@@ -160,7 +160,8 @@ These rules apply to the prototype only. Its goal is to prove that aiming the be
 | Fog | Beam range -30%; rocks hidden until lit | 15% |
 | Storm | Waves push ships off route; 1-2 repairs next day | 10% |
 
-Next night's weather is shown during the day.
+Next night's weather is shown during the day. Day 4, the first day rain can come, is always
+rainy, so every keeper meets rain early.
 
 ### Events (max one per day)
 
