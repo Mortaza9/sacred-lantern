@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "smooth_gears"
+name_key = "UPGRADE_SMOOTH_GEARS"
+description_key = "UPGRADE_SMOOTH_GEARS_DESC"
+sort_order = 30
+max_level = 2
+coin_costs = Array[int]([120, 300])
+stat = "beam_rotation_deg_s"
+value_per_level = 45.0

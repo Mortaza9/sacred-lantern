@@ -124,10 +124,16 @@ extends Resource
 @export var oil_low_pulse_scale: float = 0.1
 
 @export_group("Results")
-## Time the results card ignores "Play again", so a tap meant for the night cannot press it.
+## Time the results card ignores "Continue", so a tap meant for the night cannot press it.
 @export var results_input_delay_s: float = 0.6
 
 @export_group("Economy")
 @export var oil_price_per_10_units: int = 10
+## Oil the supply boat brings free each dawn, up to the (upgraded) tank size.
+@export var oil_ration_per_day: float = 50.0
+## Coins a new game starts with.
+@export var starting_coins: int = 0
+## Units of oil one press of the shop's buy button adds.
+@export var oil_buy_step_units: float = 10.0
 @export var lens_damage_range_penalty: float = 0.15
 @export var difficulty_cap_day: int = 25

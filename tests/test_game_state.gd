@@ -75,10 +75,13 @@ func test_oil_defaults_to_full_tank() -> void:
 	assert_eq(GameState.oil, GameState.balance.tank_size)
 
 
-func test_start_prototype_night_stores_schedule_and_refills_tank() -> void:
+func test_begin_night_stores_the_schedule_and_keeps_the_oil() -> void:
 	var schedule: NightSchedule = NightSchedule.new()
 	GameState.set_oil(10.0)
-	GameState.start_prototype_night(schedule)
+	GameState.begin_night(schedule)
 	assert_same(GameState.selected_night, schedule)
-	assert_eq(GameState.oil, GameState.balance.tank_size)
+	assert_eq(GameState.phase, GameState.Phase.NIGHT)
+	assert_eq(GameState.oil, 10.0)
 	GameState.selected_night = null
+	GameState.night_layout = null
+	GameState.from_dict({})

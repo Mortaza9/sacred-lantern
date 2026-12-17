@@ -1,0 +1,163 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/day/day_hub.gd" id="1_hub"]
+[ext_resource type="Theme" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scenes/ui/safe_area_margin.gd" id="3_safe"]
+[ext_resource type="Script" path="res://scenes/ui/oil_gauge.gd" id="4_oil"]
+[ext_resource type="Script" path="res://scenes/ui/coin_icon.gd" id="5_coin"]
+[ext_resource type="PackedScene" path="res://scenes/day/shop.tscn" id="6_shop"]
+
+[sub_resource type="Gradient" id="Gradient_sky"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.98, 0.85, 0.74, 1, 0.74, 0.86, 0.92, 1, 0.42, 0.66, 0.76, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
+gradient = SubResource("Gradient_sky")
+width = 16
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+bg_color = Color(0.07, 0.11, 0.2, 0.85)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.95, 0.84, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(1, 0.7, 0.28, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="Theme" id="Theme_day"]
+Label/colors/font_color = Color(0.07, 0.11, 0.2, 1)
+
+[node name="DayHub" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_hub")
+night_scene = "res://scenes/night/night.tscn"
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_sky")
+expand_mode = 1
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_day")
+script = ExtResource("3_safe")
+edge_margin_px = 48.0
+
+[node name="Layout" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 40
+
+[node name="TopBar" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Oil" type="Control" parent="SafeArea/Layout/TopBar"]
+custom_minimum_size = Vector2(340, 96)
+layout_mode = 2
+size_flags_horizontal = 2
+mouse_filter = 2
+script = ExtResource("4_oil")
+oil_color = Color(1, 0.7, 0.28, 1)
+empty_color = Color(1, 0.95, 0.84, 1)
+outline_color = Color(0.07, 0.11, 0.2, 1)
+track_style = SubResource("StyleBoxFlat_track")
+fill_style = SubResource("StyleBoxFlat_fill")
+
+[node name="Coins" type="HBoxContainer" parent="SafeArea/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 10
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Icon" type="Control" parent="SafeArea/Layout/TopBar/Coins"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_coin")
+rim_color = Color(0.86, 0.6, 0.22, 1)
+face_color = Color(1, 0.8, 0.36, 1)
+shine_color = Color(1, 0.95, 0.76, 1)
+
+[node name="Amount" type="Label" parent="SafeArea/Layout/TopBar/Coins"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "0"
+
+[node name="Day" type="Label" parent="SafeArea/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 132
+horizontal_alignment = 1
+
+[node name="Ration" type="Label" parent="SafeArea/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Space" type="Control" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Activities" type="VBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 40
+
+[node name="Shop" type="Button" parent="SafeArea/Layout/Activities"]
+custom_minimum_size = Vector2(640, 168)
+layout_mode = 2
+
+[node name="Repairs" type="Button" parent="SafeArea/Layout/Activities"]
+custom_minimum_size = Vector2(640, 168)
+layout_mode = 2
+
+[node name="Mailbox" type="Button" parent="SafeArea/Layout/Activities"]
+custom_minimum_size = Vector2(640, 168)
+layout_mode = 2
+
+[node name="Space2" type="Control" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="LightLamp" type="Button" parent="SafeArea/Layout"]
+custom_minimum_size = Vector2(0, 240)
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+
+[node name="Shop" parent="." instance=ExtResource("6_shop")]
+visible = false
+layout_mode = 1

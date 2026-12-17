@@ -414,3 +414,34 @@ func test_every_unlit_ship_fills_its_danger_meter_before_the_night_ends() -> voi
 				var label: String = _label(night, layout_seed, i)
 				var wreck_s: float = _unlit_wreck_time_s(obstacles, night.ships[i], label)
 				assert_lt(wreck_s, BALANCE.night_duration_s, label)
+
+
+## SPEC "Difficulty curve": the fewest and most ships for a day.
+func _ships_band(day: int) -> Vector2i:
+	if day <= 3:
+		return Vector2i(4, 4)
+	if day <= 10:
+		return Vector2i(5, 6)
+	if day <= 20:
+		return Vector2i(6, 7)
+	return Vector2i(7, 8)
+
+
+func test_every_day_up_to_the_cap_has_a_night_with_the_spec_ship_count() -> void:
+	var nights: Array[NightSchedule] = _nights()
+	for day: int in range(1, BALANCE.difficulty_cap_day + 1):
+		var options: Array[NightSchedule] = NightPlanner.nights_for_day(
+			nights, day, BALANCE.difficulty_cap_day
+		)
+		assert_false(options.is_empty(), "day %d has a night" % day)
+		var band: Vector2i = _ships_band(day)
+		for night: NightSchedule in options:
+			var label: String = "%s on day %d" % [night.id, day]
+			assert_between(night.ships.size(), band.x, band.y, label)
+
+
+func test_no_ship_sails_before_its_type_first_appears() -> void:
+	for night: NightSchedule in _nights():
+		for spawn: ShipSpawn in night.ships:
+			var label: String = "%s in %s" % [spawn.ship_type.id, night.id]
+			assert_lte(spawn.ship_type.first_day, night.first_day, label)

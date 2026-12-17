@@ -30,14 +30,14 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
 
 ## Milestone 2: Core loop (4 weeks)
 
-- [ ] Fix the early-night economy (see "Economy targets" in SPEC)
-- [ ] Day hub scene with Shop, Repairs, Mailbox buttons and "Light the lamp"
-- [ ] Shop: buy oil and the first 3 upgrades
-- [ ] Upgrades change beam values through `GameState`
-- [ ] Day counter and difficulty curve from SPEC (ships per night, ship types)
-- [ ] SaveManager: save on phase change and app pause; load on start; temp file + rename
-- [ ] Title screen with Continue
-- [ ] Tests: economy, upgrade effects, save and load round trip
+- [x] Fix the early-night economy (see "Economy targets" in SPEC)
+- [x] Day hub scene with Shop, Repairs, Mailbox buttons and "Light the lamp"
+- [x] Shop: buy oil and the first 3 upgrades
+- [x] Upgrades change beam values through `GameState`
+- [x] Day counter and difficulty curve from SPEC (ships per night, ship types)
+- [x] SaveManager: save on phase change and app pause; load on start; temp file + rename
+- [x] Title screen with Continue
+- [x] Tests: economy, upgrade effects, save and load round trip
 
 ## Milestone 3: Vertical slice (4 weeks)
 

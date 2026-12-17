@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/night_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scenes/ui/coin_icon.gd" id="2_coin"]
 [ext_resource type="Script" path="res://scenes/ui/oil_gauge.gd" id="3_oil"]
+[ext_resource type="Script" path="res://scenes/ui/safe_area_margin.gd" id="4_safe"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
 bg_color = Color(0.07, 0.11, 0.2, 0.85)
@@ -43,6 +44,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("4_safe")
 
 [node name="Coins" type="HBoxContainer" parent="Root/SafeArea"]
 layout_mode = 2

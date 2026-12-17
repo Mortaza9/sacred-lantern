@@ -14,4 +14,28 @@ RESULTS_SAVED,Ships saved: %d,Navires sauvés : %d
 RESULTS_WRECKED,Ships wrecked: %d,Navires échoués : %d
 RESULTS_COINS,Coins: %d,Pièces : %d
 RESULTS_OIL_LEFT,Oil left: %d%%,Huile restante : %d %%
-UI_PLAY_AGAIN,Play again,Rejouer
+UI_NEW_GAME,New game,Nouvelle partie
+UI_YES,Yes,Oui
+UI_NO,No,Non
+UI_CLOSE,Close,Fermer
+TITLE_GAME_NAME,Sacred Lantern,Sacred Lantern
+TITLE_CONFIRM_NEW_GAME,Start a new game? Your keeper's progress will be lost.,Commencer une nouvelle partie ? La progression de votre gardien sera perdue.
+DAY_TITLE,Day %d,Jour %d
+DAY_RATION,The supply boat brought %d oil.,Le bateau de ravitaillement a apporté %d d'huile.
+DAY_NO_RATION,The tank is full.,Le réservoir est plein.
+SHOP_TITLE,Shop,Boutique
+SHOP_OIL_LEVEL,Oil: %d / %d,Huile : %d / %d
+SHOP_BUY_OIL,+%d oil · %d coins,+%d huile · %d pièces
+SHOP_FILL_TANK,Fill the tank · %d coins,Remplir le réservoir · %d pièces
+SHOP_TANK_FULL,Tank full,Réservoir plein
+SHOP_LEVEL,Level %d / %d,Niveau %d / %d
+SHOP_BUY,Buy · %d,Acheter · %d
+SHOP_MAXED,Maxed,Au maximum
+UPGRADE_WIDER_LENS,Wider lens,Lentille plus large
+UPGRADE_WIDER_LENS_DESC,The beam spreads 7° wider.,Le faisceau s'élargit de 7°.
+UPGRADE_BRIGHTER_FLAME,Brighter flame,Flamme plus vive
+UPGRADE_BRIGHTER_FLAME_DESC,The beam reaches 10% farther.,Le faisceau porte 10 % plus loin.
+UPGRADE_SMOOTH_GEARS,Smooth gears,Engrenages huilés
+UPGRADE_SMOOTH_GEARS_DESC,The beam turns 45°/s faster.,Le faisceau tourne 45°/s plus vite.
+NIGHT_BUSY,Crowded waters,Eaux encombrées
+NIGHT_CROWDED,Harbour rush,Ruée vers le port
