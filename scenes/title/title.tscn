@@ -1,18 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/title/title.gd" id="1_title"]
 [ext_resource type="Theme" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/settings/settings.tscn" id="3_settings"]
-
-[sub_resource type="Gradient" id="Gradient_night"]
-offsets = PackedFloat32Array(0, 0.7, 1)
-colors = PackedColorArray(0.04, 0.06, 0.13, 1, 0.07, 0.11, 0.2, 1, 0.12, 0.2, 0.3, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_night"]
-gradient = SubResource("Gradient_night")
-width = 16
-height = 256
-fill_to = Vector2(0, 1)
+[ext_resource type="Texture2D" uid="uid://c81hylgl1lax" path="res://art/title/title_background.svg" id="4_background"]
+[ext_resource type="Texture2D" uid="uid://c4f6sc8qfhnpf" path="res://art/title/lighthouse_dusk.svg" id="5_lighthouse"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -33,14 +25,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("GradientTexture2D_night")
+texture = ExtResource("4_background")
 expand_mode = 1
+stretch_mode = 6
+
+[node name="Lighthouse" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -700.0
+offset_right = 1080.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("5_lighthouse")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.72
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -56,7 +60,7 @@ theme_override_font_sizes/font_size = 120
 horizontal_alignment = 1
 
 [node name="Gap" type="Control" parent="Center/Lines"]
-custom_minimum_size = Vector2(0, 120)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 mouse_filter = 2
 

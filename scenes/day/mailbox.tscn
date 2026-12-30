@@ -1,26 +1,22 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scenes/day/mailbox.gd" id="1_mailbox"]
 [ext_resource type="Script" path="res://scenes/ui/back_guard.gd" id="2_back"]
 [ext_resource type="Script" path="res://scenes/ui/safe_area_margin.gd" id="3_safe"]
+[ext_resource type="Texture2D" uid="uid://cjk4fth0iswig" path="res://art/mail/letter_paper.svg" id="4_paper"]
+[ext_resource type="Texture2D" uid="uid://1xq5rocyckni" path="res://art/mail/envelope_sealed.svg" id="5_sealed"]
+[ext_resource type="Texture2D" uid="uid://bc8d5lorr7wc3" path="res://art/mail/envelope_open.svg" id="6_open"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
-content_margin_left = 64.0
-content_margin_top = 64.0
-content_margin_right = 64.0
-content_margin_bottom = 56.0
-bg_color = Color(0.98, 0.94, 0.85, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.72, 0.6, 0.44, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0, 0, 0, 0.25)
-shadow_size = 12
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_paper"]
+content_margin_left = 72.0
+content_margin_top = 72.0
+content_margin_right = 72.0
+content_margin_bottom = 64.0
+texture = ExtResource("4_paper")
+texture_margin_left = 64.0
+texture_margin_top = 64.0
+texture_margin_right = 64.0
+texture_margin_bottom = 64.0
 
 [node name="Mailbox" type="Control"]
 layout_mode = 3
@@ -30,6 +26,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mailbox")
+unread_icon = ExtResource("5_sealed")
+read_icon = ExtResource("6_open")
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
@@ -119,7 +117,7 @@ edge_margin_px = 80.0
 
 [node name="Paper" type="PanelContainer" parent="Reader/Center"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
+theme_override_styles/panel = SubResource("StyleBoxTexture_paper")
 
 [node name="Lines" type="VBoxContainer" parent="Reader/Center/Paper"]
 layout_mode = 2

@@ -34,6 +34,8 @@ func _show_result(result: NightResult) -> void:
 	_wrecked.text = tr("RESULTS_WRECKED") % result.wrecked
 	_coins.text = tr("RESULTS_COINS") % result.coins
 	_oil.text = tr("RESULTS_OIL_LEFT") % roundi(result.oil_left_ratio * 100.0)
+	if result.coins > 0:
+		AudioManager.play_coin()
 
 
 func _accept_input() -> void:

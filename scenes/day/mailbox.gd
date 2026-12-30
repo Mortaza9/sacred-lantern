@@ -7,6 +7,10 @@ extends Control
 signal closed
 signal letter_opened(letter: Letter)
 
+## The envelope beside a letter still unread, and beside one already read.
+@export var unread_icon: Texture2D
+@export var read_icon: Texture2D
+
 var _open_letter: Letter
 
 @onready var _title: Label = $Center/Panel/Lines/Title
@@ -94,6 +98,8 @@ func _fill_list() -> void:
 	arrived.reverse()
 	for letter: Letter in arrived:
 		var row: LetterRow = LetterRow.new()
+		row.unread_icon = unread_icon
+		row.read_icon = read_icon
 		_list.add_child(row)
 		row.setup(letter, letter.id in GameState.letters_read)
 		row.opened.connect(open_letter)

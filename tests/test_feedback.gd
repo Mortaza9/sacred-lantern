@@ -40,6 +40,7 @@ func after_each() -> void:
 	AudioManager.haptics_enabled = true
 	AudioManager.stop_waves()
 	AudioManager.ambience_player.stream = null
+	AudioManager.set_day_ambience(false)
 	GameState.balance = _shipped_balance
 	GameState.selected_night = null
 	GameState.night_layout = null
@@ -75,6 +76,8 @@ func _add_night(spawns: Array[ShipSpawn]) -> Node2D:
 	night.set_physics_process(false)
 	night.set_view(NightRules.rect_view(ENDLESS_VIEW))
 	night.get_node("Lighthouse").set_lamp_on(false)
+	# That switch is set-up, not the keeper's: its click is not part of what tests listen for.
+	_sounds.erase(AudioManager.LAMP_CLICK_PATH)
 	return night
 
 
@@ -129,9 +132,72 @@ func test_leaving_from_the_results_card_stops_the_waves() -> void:
 	assert_signal_emitted(AudioManager, "waves_stopped")
 
 
+func _press_space(night: Node2D) -> void:
+	var key: InputEventKey = InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	night.get_node("Lighthouse")._unhandled_input(key)
+
+
+func test_each_lamp_switch_by_the_keeper_clicks_once() -> void:
+	var night: Node2D = _add_night([_spawn(CLEAR_START, ENDLESS_PX)])
+	var lighthouse: Lighthouse = night.get_node("Lighthouse")
+	lighthouse.set_lamp_on(true)
+	assert_eq(_sounds.count(AudioManager.LAMP_CLICK_PATH), 1)
+	lighthouse.set_lamp_on(true)
+	assert_eq(_sounds.count(AudioManager.LAMP_CLICK_PATH), 1, "No change, no click")
+	lighthouse.set_lamp_on(false)
+	assert_eq(_sounds.count(AudioManager.LAMP_CLICK_PATH), 2)
+
+
+func test_the_space_key_clicks_the_lamp() -> void:
+	var night: Node2D = _add_night([_spawn(CLEAR_START, ENDLESS_PX)])
+	_press_space(night)
+	assert_eq(_sounds.count(AudioManager.LAMP_CLICK_PATH), 1)
+	_press_space(night)
+	assert_eq(_sounds.count(AudioManager.LAMP_CLICK_PATH), 2)
+
+
+func _run_dry(night: Node2D) -> void:
+	night.get_node("Lighthouse").set_lamp_on(true)
+	_sounds.erase(AudioManager.LAMP_CLICK_PATH)
+	GameState.set_oil(0.5)
+	_run_night(night, 2.0)
+
+
+func test_running_dry_plays_the_oil_empty_sound_once_and_no_click() -> void:
+	var night: Node2D = _add_night([_spawn(CLEAR_START, ENDLESS_PX)])
+	_run_dry(night)
+	assert_true((night.get_node("Lighthouse") as Lighthouse).is_locked_off())
+	assert_eq(_sounds.count(AudioManager.OIL_EMPTY_PATH), 1)
+	assert_does_not_have(_sounds, AudioManager.LAMP_CLICK_PATH)
+	_run_night(night, 3.0)
+	assert_eq(_sounds.count(AudioManager.OIL_EMPTY_PATH), 1)
+	assert_does_not_have(_sounds, AudioManager.LAMP_CLICK_PATH)
+
+
+func test_a_locked_off_lamp_cannot_be_clicked_back_on() -> void:
+	var night: Node2D = _add_night([_spawn(CLEAR_START, ENDLESS_PX)])
+	_run_dry(night)
+	_press_space(night)
+	assert_does_not_have(_sounds, AudioManager.LAMP_CLICK_PATH)
+
+
+func test_the_night_ends_the_day_ambience() -> void:
+	AudioManager.set_day_ambience(true)
+	watch_signals(AudioManager)
+	_add_night([_spawn(CLEAR_START, ENDLESS_PX)])
+	assert_signal_emitted(AudioManager, "day_ambience_stopped")
+	assert_false(AudioManager.wind_player.playing)
+	assert_false(AudioManager.gulls_player.playing)
+
+
 func test_safe_exit_chimes_and_vibrates_once() -> void:
 	var night: Node2D = _add_night([_spawn(CLEAR_START, 80.0)])
-	var ship_path: Array[String] = [AudioManager.WAVES_PATH, AudioManager.SAFE_CHIME_PATH]
+	# The night ends with that ship, so the results card pays out with a coin sound.
+	var ship_path: Array[String] = [
+		AudioManager.WAVES_PATH, AudioManager.SAFE_CHIME_PATH, AudioManager.COIN_PATH
+	]
 	_run_night(night, BALANCE.first_ship_delay_s + 5.0)
 	assert_eq(_sounds, ship_path)
 	assert_eq(_vibrations, [BALANCE.vibrate_safe_ms] as Array[int])

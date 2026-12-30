@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <!-- Letter paper, drawn as a 9-slice with 64 px corners and stretched edges: straight
+       sides, a soft drop shadow and the top-right corner folded down. -->
+  <defs>
+    <linearGradient id="fold" x1="134" y1="14" x2="178" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D9C6A2"/>
+      <stop offset="1" stop-color="#F3E7CF"/>
+    </linearGradient>
+  </defs>
+  <path d="M26 20 L136 20 L184 68 L184 176 A10 10 0 0 1 174 186 L26 186 A10 10 0 0 1 16 176 L16 30 A10 10 0 0 1 26 20 Z" fill="#1A1420" opacity="0.2"/>
+  <path d="M24 14 L138 14 L178 54 L178 168 A10 10 0 0 1 168 178 L24 178 A10 10 0 0 1 14 168 L14 24 A10 10 0 0 1 24 14 Z" fill="#E6D6B6"/>
+  <path d="M26 19 L136 19 L173 56 L173 166 A7 7 0 0 1 166 173 L26 173 A7 7 0 0 1 19 166 L19 26 A7 7 0 0 1 26 19 Z" fill="#FBF4E3"/>
+  <!-- The folded corner and its shadow on the page. -->
+  <path d="M138 14 L138 48 A6 6 0 0 0 144 54 L178 54 Z" fill="#1A1420" opacity="0.12" transform="translate(-4 4)"/>
+  <path d="M138 14 L138 48 A6 6 0 0 0 144 54 L178 54 Z" fill="url(#fold)" stroke="#CDB892" stroke-width="2" stroke-linejoin="round"/>
+</svg>

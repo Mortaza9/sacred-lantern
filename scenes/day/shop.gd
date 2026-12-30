@@ -32,6 +32,7 @@ func _ready() -> void:
 	GameState.coins_changed.connect(_refresh.unbind(1))
 	GameState.oil_changed.connect(_refresh.unbind(1))
 	GameState.purchase_made.connect(_refresh)
+	GameState.purchase_made.connect(_on_purchase_made)
 	_refresh()
 
 
@@ -110,3 +111,8 @@ func _on_fill_tank_pressed() -> void:
 
 func _on_buy_upgrade(u: Upgrade) -> void:
 	GameState.buy_upgrade(u)
+
+
+## Through the shop, so the connection goes when the shop does.
+func _on_purchase_made() -> void:
+	AudioManager.play_coin()

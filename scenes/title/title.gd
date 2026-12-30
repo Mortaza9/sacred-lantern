@@ -25,6 +25,7 @@ var _quit_on_go_back_before: bool = true
 
 func _ready() -> void:
 	_apply_texts()
+	AudioManager.set_day_ambience(true)
 	# The build number, so playtest feedback can be matched to a build.
 	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "")
 	_settings.hide()

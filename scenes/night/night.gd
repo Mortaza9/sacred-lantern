@@ -56,12 +56,15 @@ func _ready() -> void:
 	_world.setup(_projection, GameState.balance.horizon_px, look)
 	_upgraded = GameState.night_balance()
 	_lighthouse.setup(_upgraded, _projection)
+	_lighthouse.lamp_toggled.connect(_on_lamp_toggled)
+	_lighthouse.lamp_locked_off.connect(AudioManager.play_oil_empty)
 	_build_islands(GameState.night_layout)
 	_queue_ships(night)
 	_build_ship_meshes()
 	night_coins_changed.connect(_hud.set_coins)
 	get_viewport().size_changed.connect(_update_view)
 	_update_view()
+	AudioManager.set_day_ambience(false)
 	AudioManager.start_waves()
 	AudioManager.start_weather(look.ambience if look != null else null)
 
@@ -135,6 +138,12 @@ func _update_view() -> void:
 func _drop_ships_out_of_view() -> void:
 	for i: int in range(_ships.size() - 1, -1, -1):
 		_ships[i].step_view(_view)
+
+
+## The keeper's click. Running dry plays its own sound instead (lamp_locked_off).
+func _on_lamp_toggled(_is_on: bool) -> void:
+	if not _lighthouse.is_locked_off():
+		AudioManager.play_lamp_click()
 
 
 ## Runs before the ships are checked, so an empty tank leaves them unlit from this step.

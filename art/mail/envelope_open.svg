@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="72" viewBox="0 0 96 72">
+  <!-- A letter already read: the envelope open, the flap up, the letter peeking out. -->
+  <path d="M8 30 L48 4 L88 30 Z" fill="#E3D0AC" stroke="#8B6E4E" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="18" y="16" width="60" height="40" rx="3" fill="#FFFBF1" stroke="#C9B48E" stroke-width="2"/>
+  <path d="M28 28 H68 M28 36 H62" stroke="#B9A684" stroke-width="3" stroke-linecap="round"/>
+  <path d="M4 30 L48 56 L92 30 L92 62 A6 6 0 0 1 86 68 L10 68 A6 6 0 0 1 4 62 Z" fill="#F6EAD2" stroke="#8B6E4E" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M7 64 L38 44 M89 64 L58 44" stroke="#D9C4A0" stroke-width="3" stroke-linecap="round"/>
+</svg>

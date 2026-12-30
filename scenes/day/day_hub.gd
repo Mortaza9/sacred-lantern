@@ -26,6 +26,7 @@ signal lamp_lit(night: NightSchedule)
 
 func _ready() -> void:
 	_apply_texts()
+	AudioManager.set_day_ambience(true)
 	# Repairs open in a later milestone.
 	_repairs_button.disabled = true
 	_shop.hide()

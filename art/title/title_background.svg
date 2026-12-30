@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <!-- Title background: the sky at dusk over the sea. Shown at 1080 x 1920 (cover). -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#151C42"/>
+      <stop offset="0.35" stop-color="#2A2E62"/>
+      <stop offset="0.62" stop-color="#5C4A7E"/>
+      <stop offset="0.82" stop-color="#B66E7E"/>
+      <stop offset="0.94" stop-color="#E9967A"/>
+      <stop offset="1" stop-color="#F5BE82"/>
+    </linearGradient>
+    <radialGradient id="dusk" cx="700" cy="1500" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD69A" stop-opacity="0.75"/>
+      <stop offset="0.4" stop-color="#F3A27F" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#F3A27F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="1500" x2="0" y2="1920" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6A527A"/>
+      <stop offset="0.3" stop-color="#3D3A66"/>
+      <stop offset="1" stop-color="#1B2148"/>
+    </linearGradient>
+    <linearGradient id="shimmer" x1="0" y1="1500" x2="0" y2="1700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC98E" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFC98E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1080" height="1500" fill="url(#sky)"/>
+  <rect width="1080" height="1500" fill="url(#dusk)"/>
+
+  <!-- First stars, only where the sky is dark. -->
+  <g fill="#FFF3D8">
+    <circle cx="96" cy="120" r="3"/>
+    <circle cx="232" cy="64" r="2"/>
+    <circle cx="410" cy="130" r="2.5"/>
+    <circle cx="640" cy="80" r="2"/>
+    <circle cx="980" cy="150" r="3"/>
+    <circle cx="150" cy="380" r="2.5"/>
+    <circle cx="960" cy="330" r="2"/>
+    <circle cx="60" cy="620" r="2"/>
+    <circle cx="1020" cy="560" r="2.5"/>
+    <circle cx="330" cy="460" r="1.8" opacity="0.7"/>
+    <circle cx="760" cy="420" r="1.8" opacity="0.7"/>
+  </g>
+  <!-- Four-point twinkles on two of them. -->
+  <g fill="#FFF3D8" opacity="0.9">
+    <path d="M1010 740 L1015 756 L1030 760 L1015 764 L1010 780 L1005 764 L990 760 L1005 756 Z"/>
+    <path d="M70 860 L73 871 L84 874 L73 877 L70 888 L67 877 L56 874 L67 871 Z"/>
+  </g>
+
+  <!-- Crescent moon. -->
+  <path d="M932 418 A44 44 0 1 1 900 372 A34 34 0 1 0 932 418 Z" fill="#FBEFD0"/>
+
+  <!-- A thin cloud lit from below. -->
+  <g fill="#F2A98C" opacity="0.45">
+    <path d="M520 1290 C540 1276 580 1272 610 1280 C640 1266 700 1266 730 1280 C770 1276 810 1284 830 1296 C760 1302 600 1302 520 1290 Z"/>
+  </g>
+  <g fill="#E28E86" opacity="0.35">
+    <path d="M760 1388 C780 1378 812 1376 836 1382 C860 1372 906 1374 930 1386 C960 1384 990 1390 1000 1398 C930 1402 820 1402 760 1388 Z"/>
+  </g>
+
+  <!-- Far islands. -->
+  <path d="M760 1500 C790 1484 820 1478 850 1482 C880 1468 930 1470 960 1484 C990 1486 1040 1490 1080 1494 L1080 1500 Z" fill="#4C3E66"/>
+  <path d="M600 1500 C612 1494 626 1492 640 1494 C650 1492 660 1495 668 1500 Z" fill="#59486F"/>
+
+  <rect y="1500" width="1080" height="420" fill="url(#sea)"/>
+  <rect y="1498" width="1080" height="4" fill="#FFD9A8" opacity="0.7"/>
+
+  <!-- The sunset's shimmer on the water. -->
+  <g fill="url(#shimmer)">
+    <rect x="600" y="1512" width="200" height="8" rx="4"/>
+    <rect x="560" y="1536" width="270" height="9" rx="4.5"/>
+    <rect x="630" y="1564" width="150" height="9" rx="4.5"/>
+    <rect x="540" y="1596" width="320" height="10" rx="5"/>
+    <rect x="610" y="1636" width="190" height="10" rx="5"/>
+    <rect x="520" y="1684" width="360" height="11" rx="5.5"/>
+  </g>
+</svg>
