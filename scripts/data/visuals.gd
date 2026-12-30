@@ -54,6 +54,9 @@ extends Resource
 @export_group("Beam")
 @export var beam_color: Color = Color(1.0, 0.84, 0.52)
 @export var beam_haze_alpha: float = 0.3
+## Play world px before the horizon over which the haze fades out; none of it shows past the
+## horizon, so the beam never climbs into the sky.
+@export var beam_horizon_fade_px: float = 350.0
 ## Height of the spot light that lights the models in the beam.
 @export var beam_light_height_px: float = 190.0
 ## Share of the range the spot light aims at.
