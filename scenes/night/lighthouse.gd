@@ -4,6 +4,8 @@ extends Node2D
 ## beam aiming and lamp switching.
 
 signal lamp_toggled(is_on: bool)
+## The tank ran dry and put the lamp out. Once per night.
+signal lamp_locked_off
 
 ## No finger holds this role.
 const NO_FINGER: int = -1
@@ -93,8 +95,15 @@ func set_lamp_on(on: bool) -> void:
 
 ## Switches the lamp off until the next setup(), for when the oil runs out.
 func lock_off() -> void:
+	if _locked_off:
+		return
 	_locked_off = true
 	set_lamp_on(false)
+	lamp_locked_off.emit()
+
+
+func is_locked_off() -> bool:
+	return _locked_off
 
 
 func is_lamp_on() -> bool:

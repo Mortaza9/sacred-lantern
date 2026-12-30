@@ -19,17 +19,31 @@ not written here is still open: ask the user before settling a fact that shapes 
 
 ### Fisherman's family
 
-None yet.
+- The fisherman is called Ansel. He fishes before dawn and lives in the harbour village, in sight of the lighthouse.
+- His daughter is Pia, a little girl. She watches the light from the kitchen window and says it winks at her.
+- His wife is Marit. She sends bread for the keeper on the supply boat.
 
 ### Cargo captain
 
-None yet.
+- The captain is called Roke. His ship is the Iron Gull (French: le Goéland de fer). It carries salt.
+- He starts passing the lighthouse on the night of day 4 and dislikes rain and fuss. He grudgingly admits the light is "not the worst" he has met.
 
 ### Previous keeper
 
-None yet.
+- The previous keeper signs notes with the initial "M." and wrote in pencil. Gender and full name stay unknown.
+- The previous keeper hummed to the lamp when it sulked in damp weather, and left a note for whoever came next.
+
+### Wrecks
+
+- Crews always get ashore safe after a wreck, wet and cross. Failure stays soft.
+- Wreck letters come from "the harbour master", who is gruff but not cruel. He has no name yet.
 
 ## Letters
 
 | Id | Thread | Unlock condition | Facts revealed |
 | --- | --- | --- | --- |
+| `fisherman_01` | `fisherman` | `day:1` | Fisherman is Ansel; daughter Pia watches the light from the kitchen window and says it winks. |
+| `previous_keeper_01` | `previous_keeper` | `day:2` | A pencilled note behind the lamp's brass plate, signed "M."; the lamp sulks in damp weather, so hum to it; oil is never enough; written for "whoever you are". |
+| `wreck_01` | `wreck` | `wrecks:1` | Sent by the harbour master; the crew got ashore safe; the harbour master is gruff but encouraging. |
+| `captain_01` | `captain` | `day:4` | Captain Roke of the Iron Gull carries salt past the rock from this night on; dislikes rain and fuss; the keeper's light is "not the worst" he has met. |
+| `fisherman_02` | `fisherman` | `ships_saved:10` | Pia chalked the ten ships on the kitchen wall; her mother Marit added a tally of her own and sends a loaf on the supply boat. |

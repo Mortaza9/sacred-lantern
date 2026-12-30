@@ -13,7 +13,14 @@ var _haze: MeshInstance3D
 var _light: SpotLight3D
 
 
-func setup(projection: SeaProjection, lamp_px: Vector2, angle_deg: float, range_px: float) -> void:
+## horizon_px is the play world y where the sea ends: the haze fades out before it.
+func setup(
+	projection: SeaProjection,
+	lamp_px: Vector2,
+	angle_deg: float,
+	range_px: float,
+	horizon_px: float,
+) -> void:
 	_projection = projection
 	_lamp_px = lamp_px
 	_range_px = range_px
@@ -22,6 +29,12 @@ func setup(projection: SeaProjection, lamp_px: Vector2, angle_deg: float, range_
 	if _haze == null:
 		_add_nodes(look)
 	_haze.mesh = BeamMeshBuilder.fan(angle_deg, range_px)
+	var material: ShaderMaterial = _haze.material_override
+	var fade_start_px: float = horizon_px + look.beam_horizon_fade_px
+	material.set_shader_parameter("horizon_z", projection.to_world(Vector2(0.0, horizon_px)).z)
+	material.set_shader_parameter(
+		"fade_start_z", projection.to_world(Vector2(0.0, fade_start_px)).z
+	)
 	_light.spot_range = projection.units(range_px * 1.2)
 
 

@@ -9,6 +9,8 @@ extends GutTest
 const SHIPPED: Balance = preload("res://data/balance.tres")
 const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
 const CARGO_SHIP: ShipType = preload("res://data/ships/cargo_ship.tres")
+const CLEAR_WEATHER: Weather = preload("res://data/weather/clear.tres")
+const RAIN_WEATHER: Weather = preload("res://data/weather/rain.tres")
 const WIDER_LENS: Upgrade = preload("res://data/upgrades/wider_lens.tres")
 const BRIGHTER_FLAME: Upgrade = preload("res://data/upgrades/brighter_flame.tres")
 const SMOOTH_GEARS: Upgrade = preload("res://data/upgrades/smooth_gears.tres")
@@ -102,3 +104,25 @@ func test_fully_upgraded_beam_matches_spec_max() -> void:
 	_assert_spec(maxed.beam_angle_deg, 51.0, "Beam: max cone angle 51 deg (30 + 3 x 7)")
 	_assert_spec(maxed.beam_range_ratio, 0.9, "Beam: max range 90% of screen height")
 	_assert_spec(maxed.beam_rotation_deg_s, 270.0, "Beam: max rotation 270 deg/s")
+
+
+func test_weather_matches_spec_table() -> void:
+	_assert_spec(RAIN_WEATHER.beam_range_multiplier, 0.9, "Weather: rain, beam range -10%")
+	_assert_spec(RAIN_WEATHER.chance, 0.25, "Weather: rain 25% of nights after unlock")
+	_assert_spec(RAIN_WEATHER.first_day, 4.0, "Difficulty curve: rain is new on days 4-10")
+	_assert_spec(RAIN_WEATHER.guaranteed_day, 4.0, "Weather: day 4 is always rainy")
+	_assert_spec(CLEAR_WEATHER.chance, 0.5, "Weather: clear 50% of nights")
+	_assert_spec(CLEAR_WEATHER.beam_range_multiplier, 1.0, "Weather: clear is normal")
+	_assert_spec(CLEAR_WEATHER.first_day, 1.0, "Difficulty curve: clear from days 1-3")
+	assert_true(CLEAR_WEATHER.is_fallback, "SPEC: clear is the normal night")
+	assert_false(RAIN_WEATHER.is_fallback, "SPEC: rain is not the normal night")
+
+
+func test_rain_stacks_with_the_fully_upgraded_beam_as_the_spec_numbers_say() -> void:
+	var all: Array[Upgrade] = [WIDER_LENS, BRIGHTER_FLAME, SMOOTH_GEARS]
+	var levels: Dictionary = {}
+	for u: Upgrade in all:
+		levels[u.id] = u.max_level
+	var maxed: Balance = UpgradeRules.apply(SHIPPED, all, levels)
+	var rainy: Balance = WeatherRules.apply(maxed, RAIN_WEATHER)
+	_assert_spec(rainy.beam_range_ratio, 0.81, "Beam: max range 90%, in rain -10% of that")

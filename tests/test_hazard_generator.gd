@@ -6,6 +6,7 @@ extends GutTest
 const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
 const NIGHT: NightSchedule = preload("res://tests/fixtures/night_hazards.tres")
 const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
+const RAIN: Weather = preload("res://tests/fixtures/weather_rain.tres")
 ## Seeds the layout tests run over.
 const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const EPSILON: float = 0.01
@@ -13,12 +14,18 @@ const EPSILON: float = 0.01
 ## One layout per seed in SEEDS, made once for the whole file.
 var _layouts: Dictionary = {}
 var _routes: Array[HazardGenerator.SampledRoute] = []
+## The tuning of a rainy night, and one layout per seed made with it.
+var _rain_balance: Balance
+var _rain_layouts: Dictionary = {}
 
 
 func before_all() -> void:
 	_routes = HazardGenerator.sample_routes(NIGHT, BALANCE)
 	for layout_seed: int in SEEDS:
 		_layouts[layout_seed] = HazardGenerator.try_generate(NIGHT, BALANCE, layout_seed)
+	_rain_balance = WeatherRules.apply(BALANCE, RAIN)
+	for layout_seed: int in SEEDS:
+		_rain_layouts[layout_seed] = HazardGenerator.generate(NIGHT, _rain_balance, layout_seed)
 
 
 func _rng(layout_seed: int) -> RandomNumberGenerator:
@@ -196,6 +203,53 @@ func test_every_route_is_covered_before_the_night_ends() -> void:
 		for route: HazardGenerator.SampledRoute in _routes:
 			var fill_s: float = HazardGenerator.unlit_fill_time_s(route, obstacles, BALANCE)
 			assert_lt(route.spawn_s + fill_s, BALANCE.night_duration_s, "seed %d" % layout_seed)
+
+
+## The farthest from the lamp a ship on this route is in danger, or 0 when it never is.
+func _farthest_danger_px(route: HazardGenerator.SampledRoute, obstacles: Array[RockData]) -> float:
+	var farthest: float = 0.0
+	for point: Vector2 in route.points:
+		if NightRules.find_near_rock(point, obstacles, route.type.length_px, BALANCE) != null:
+			farthest = maxf(farthest, point.distance_to(route.lamp))
+	return farthest
+
+
+func test_rain_shortens_the_range_the_layout_is_checked_against() -> void:
+	var rainy: Array[HazardGenerator.SampledRoute] = HazardGenerator.sample_routes(
+		NIGHT, _rain_balance
+	)
+	for i: int in rainy.size():
+		assert_lt(rainy[i].beam_range_px, _routes[i].beam_range_px, "route %d" % i)
+
+
+func test_a_rainy_layout_keeps_every_danger_point_within_the_rain_range() -> void:
+	var rainy: Array[HazardGenerator.SampledRoute] = HazardGenerator.sample_routes(
+		NIGHT, _rain_balance
+	)
+	for layout_seed: int in SEEDS:
+		var layout: HazardLayout = _rain_layouts[layout_seed]
+		for i: int in rainy.size():
+			var farthest: float = _farthest_danger_px(rainy[i], layout.obstacles())
+			var label: String = "seed %d route %d" % [layout_seed, i]
+			assert_between(farthest, 1.0, rainy[i].beam_range_px, label)
+
+
+func test_a_rainy_layout_still_covers_every_route_with_the_rain_beam() -> void:
+	var rainy: Array[HazardGenerator.SampledRoute] = HazardGenerator.sample_routes(
+		NIGHT, _rain_balance
+	)
+	for layout_seed: int in SEEDS:
+		var obstacles: Array[RockData] = _rain_layouts[layout_seed].obstacles()
+		for route: HazardGenerator.SampledRoute in rainy:
+			var fill_s: float = HazardGenerator.unlit_fill_time_s(route, obstacles, _rain_balance)
+			assert_lt(route.spawn_s + fill_s, BALANCE.night_duration_s, "seed %d" % layout_seed)
+
+
+func test_the_fixture_fallback_seed_works_in_the_rain_too() -> void:
+	var layout: HazardLayout = HazardGenerator.try_generate(
+		NIGHT, _rain_balance, NIGHT.fallback_seed
+	)
+	assert_not_null(layout)
 
 
 func test_no_hull_touches_an_island_or_rock() -> void:

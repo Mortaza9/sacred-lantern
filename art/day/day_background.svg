@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <!-- Day hub background: soft pastel sky over a calm sea. Shown at 1080 x 1920 (cover). -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1180" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7D0B4"/>
+      <stop offset="0.38" stop-color="#F6DDC8"/>
+      <stop offset="0.72" stop-color="#D9E7E7"/>
+      <stop offset="1" stop-color="#BCDDEB"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="1180" x2="0" y2="1920" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A3D3E0"/>
+      <stop offset="0.35" stop-color="#7DBBCF"/>
+      <stop offset="1" stop-color="#4E8FAE"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="170" cy="760" r="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6DF" stop-opacity="0.95"/>
+      <stop offset="0.25" stop-color="#FFEFD2" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFE9CF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glint" x1="0" y1="1180" x2="0" y2="1420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF7E6" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFF7E6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1080" height="1180" fill="url(#sky)"/>
+  <rect width="1080" height="1180" fill="url(#sunGlow)"/>
+  <circle cx="170" cy="760" r="58" fill="#FFF8E8"/>
+
+  <!-- Clouds: one fill per cloud so overlaps stay even. -->
+  <g fill="#FFFFFF" opacity="0.7">
+    <path d="M610 520 C610 480 650 458 690 470 C705 430 770 418 805 448 C830 420 895 425 910 468 C950 462 985 488 980 520 Z"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.5">
+    <path d="M420 300 C425 275 460 262 490 274 C510 248 560 248 578 276 C610 268 640 282 640 300 Z"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.55">
+    <path d="M300 1060 C300 1036 330 1022 356 1032 C372 1006 420 1004 436 1030 C462 1024 488 1040 486 1060 Z"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.45">
+    <path d="M760 1110 C764 1092 790 1084 810 1092 C824 1074 860 1074 872 1092 C892 1088 910 1098 910 1110 Z"/>
+  </g>
+
+  <!-- Gulls far off. -->
+  <g fill="none" stroke="#5E6F7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M600 790 Q614 776 628 790 Q642 776 656 790"/>
+    <path d="M690 752 Q700 743 710 752 Q720 743 730 752"/>
+  </g>
+
+  <!-- Far islands on the horizon. -->
+  <path d="M0 1180 L0 1150 C30 1138 60 1128 96 1134 C130 1122 168 1132 196 1150 C220 1156 246 1166 268 1180 Z" fill="#A9C6D2"/>
+  <path d="M330 1180 C346 1170 366 1166 384 1170 C398 1166 410 1172 420 1180 Z" fill="#B4CFD9"/>
+
+  <rect y="1180" width="1080" height="740" fill="url(#sea)"/>
+  <rect y="1178" width="1080" height="4" fill="#EEF6F4" opacity="0.8"/>
+
+  <!-- The sun's glint on the water. -->
+  <g fill="url(#glint)">
+    <rect x="120" y="1196" width="100" height="8" rx="4"/>
+    <rect x="96" y="1222" width="150" height="9" rx="4.5"/>
+    <rect x="132" y="1252" width="80" height="9" rx="4.5"/>
+    <rect x="84" y="1286" width="170" height="10" rx="5"/>
+    <rect x="124" y="1326" width="96" height="10" rx="5"/>
+    <rect x="70" y="1372" width="200" height="11" rx="5.5"/>
+  </g>
+
+  <!-- Ripples, bigger and further apart nearer the shore. -->
+  <g fill="none" stroke="#E4F2F5" stroke-linecap="round" opacity="0.55">
+    <path stroke-width="4" d="M470 1230 Q490 1220 510 1230"/>
+    <path stroke-width="4" d="M690 1250 Q712 1240 734 1250"/>
+    <path stroke-width="4" d="M330 1290 Q354 1279 378 1290"/>
+    <path stroke-width="5" d="M560 1340 Q588 1327 616 1340"/>
+    <path stroke-width="5" d="M220 1430 Q252 1416 284 1430"/>
+    <path stroke-width="6" d="M420 1500 Q456 1484 492 1500"/>
+    <path stroke-width="6" d="M80 1580 Q118 1562 156 1580"/>
+    <path stroke-width="7" d="M640 1610 Q682 1590 724 1610"/>
+    <path stroke-width="7" d="M300 1700 Q344 1679 388 1700"/>
+    <path stroke-width="8" d="M860 1760 Q908 1736 956 1760"/>
+    <path stroke-width="8" d="M100 1820 Q150 1796 200 1820"/>
+    <path stroke-width="8" d="M520 1860 Q570 1836 620 1860"/>
+  </g>
+</svg>

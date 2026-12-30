@@ -20,8 +20,7 @@ var _holding_back: bool = false
 
 
 func _ready() -> void:
-	_title.text = tr("SHOP_TITLE")
-	_close.text = tr("UI_CLOSE")
+	_apply_texts()
 	_close.pressed.connect(close)
 	_buy_step.pressed.connect(_on_buy_step_pressed)
 	_fill_tank.pressed.connect(_on_fill_tank_pressed)
@@ -33,6 +32,7 @@ func _ready() -> void:
 	GameState.coins_changed.connect(_refresh.unbind(1))
 	GameState.oil_changed.connect(_refresh.unbind(1))
 	GameState.purchase_made.connect(_refresh)
+	GameState.purchase_made.connect(_on_purchase_made)
 	_refresh()
 
 
@@ -52,6 +52,14 @@ func close() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible:
 		close()
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_apply_texts()
+		_refresh()
+
+
+func _apply_texts() -> void:
+	_title.text = tr("SHOP_TITLE")
+	_close.text = tr("UI_CLOSE")
 
 
 func _exit_tree() -> void:
@@ -103,3 +111,8 @@ func _on_fill_tank_pressed() -> void:
 
 func _on_buy_upgrade(u: Upgrade) -> void:
 	GameState.buy_upgrade(u)
+
+
+## Through the shop, so the connection goes when the shop does.
+func _on_purchase_made() -> void:
+	AudioManager.play_coin()

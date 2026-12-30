@@ -51,6 +51,26 @@ func test_locked_lamp_stays_off_until_next_setup() -> void:
 	assert_true(_lighthouse.is_lamp_on())
 
 
+func test_locking_off_twice_says_so_and_switches_off_once() -> void:
+	watch_signals(_lighthouse)
+	_lighthouse.lock_off()
+	_lighthouse.lock_off()
+	assert_signal_emit_count(_lighthouse, "lamp_locked_off", 1)
+	assert_signal_emit_count(_lighthouse, "lamp_toggled", 1)
+	assert_signal_emitted_with_parameters(_lighthouse, "lamp_toggled", [false])
+	assert_true(_lighthouse.is_locked_off())
+
+
+func test_setup_unlocks_the_lamp() -> void:
+	_lighthouse.lock_off()
+	_lighthouse.setup(GameState.balance)
+	assert_false(_lighthouse.is_locked_off())
+
+
+func test_a_lamp_that_is_not_locked_off_says_so() -> void:
+	assert_false(_lighthouse.is_locked_off())
+
+
 func _press_space() -> void:
 	var key: InputEventKey = InputEventKey.new()
 	key.keycode = KEY_SPACE

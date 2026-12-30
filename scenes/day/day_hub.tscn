@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/day/day_hub.gd" id="1_hub"]
 [ext_resource type="Theme" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
@@ -6,16 +6,11 @@
 [ext_resource type="Script" path="res://scenes/ui/oil_gauge.gd" id="4_oil"]
 [ext_resource type="Script" path="res://scenes/ui/coin_icon.gd" id="5_coin"]
 [ext_resource type="PackedScene" path="res://scenes/day/shop.tscn" id="6_shop"]
-
-[sub_resource type="Gradient" id="Gradient_sky"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.98, 0.85, 0.74, 1, 0.74, 0.86, 0.92, 1, 0.42, 0.66, 0.76, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
-gradient = SubResource("Gradient_sky")
-width = 16
-height = 256
-fill_to = Vector2(0, 1)
+[ext_resource type="PackedScene" path="res://scenes/day/mailbox.tscn" id="7_mailbox"]
+[ext_resource type="PackedScene" path="res://scenes/settings/settings.tscn" id="8_settings"]
+[ext_resource type="Texture2D" uid="uid://c26qhgy7vbsch" path="res://art/icons/gear.svg" id="9_gear"]
+[ext_resource type="Texture2D" uid="uid://d4k2vn6gju2wf" path="res://art/day/day_background.svg" id="10_background"]
+[ext_resource type="Texture2D" uid="uid://5jexk7hs8ctx" path="res://art/day/island_bare_rock.svg" id="11_island"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
 bg_color = Color(0.07, 0.11, 0.2, 0.85)
@@ -58,8 +53,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("GradientTexture2D_sky")
+texture = ExtResource("10_background")
 expand_mode = 1
+stretch_mode = 6
+
+[node name="Island" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -560.0
+offset_top = -1220.0
+offset_bottom = -420.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("11_island")
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -115,6 +126,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 72
 text = "0"
 
+[node name="Settings" type="Button" parent="SafeArea/Layout/TopBar"]
+custom_minimum_size = Vector2(144, 144)
+layout_mode = 2
+size_flags_vertical = 4
+icon = ExtResource("9_gear")
+icon_alignment = 1
+
 [node name="Day" type="Label" parent="SafeArea/Layout"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 132
@@ -125,6 +143,23 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Forecast" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Layout/Forecast"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="SafeArea/Layout/Forecast"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
 
 [node name="Space" type="Control" parent="SafeArea/Layout"]
 layout_mode = 2
@@ -159,5 +194,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 80
 
 [node name="Shop" parent="." instance=ExtResource("6_shop")]
+visible = false
+layout_mode = 1
+
+[node name="Mailbox" parent="." instance=ExtResource("7_mailbox")]
+visible = false
+layout_mode = 1
+
+[node name="SettingsScreen" parent="." instance=ExtResource("8_settings")]
 visible = false
 layout_mode = 1

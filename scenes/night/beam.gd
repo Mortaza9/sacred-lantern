@@ -36,7 +36,7 @@ func setup(b: Balance, projection: SeaProjection = null) -> void:
 		if _view == null:
 			_view = BeamView.new()
 			add_child(_view)
-		_view.setup(projection, global_position, b.beam_angle_deg, range_px)
+		_view.setup(projection, global_position, b.beam_angle_deg, range_px, b.horizon_px)
 		_view.set_angle(rotation)
 	set_physics_process(true)
 

@@ -20,6 +20,7 @@ const LATER_NIGHTS: Array[NightSchedule] = [
 	preload("res://data/nights/night_busy.tres"),
 	preload("res://data/nights/night_crowded.tres"),
 ]
+const WEATHER_DIR: String = "res://data/weather"
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
 const DELTA: float = 1.0 / 60.0
 ## 9:16 and 9:21 phones and a 3:4 tablet, in world pixels.
@@ -56,6 +57,8 @@ class Run:
 	var target: Sailing
 	var beam_angle: float = 0.0
 	var lamp_on: bool = true
+	## How far the beam reaches, as a share of the screen height: less in rain.
+	var beam_range_ratio: float = 0.0
 	var oil: float = 0.0
 	var time_s: float = 0.0
 	var lamp_used_s: float = 0.0
@@ -72,13 +75,19 @@ func _screen(view_size: Vector2) -> PackedVector2Array:
 
 ## Plays a night. dark_s is how the player treats the lamp: NEVER_OFF leaves it on, 0 lights
 ## it only while a ship is at risk, and above 0 keeps it off for that long at the start and
-## then on for good.
+## then on for good. A weather shortens the beam and places the islands for it, as in the game.
 func _play(
-	night: NightSchedule, layout_seed: int, view_size: Vector2, dark_s: float, reaction_s: float
+	night: NightSchedule,
+	layout_seed: int,
+	view_size: Vector2,
+	dark_s: float,
+	reaction_s: float,
+	weather: Weather = null
 ) -> Run:
 	var run: Run = Run.new()
 	run.night = night
-	run.obstacles = _obstacles(night, layout_seed)
+	run.obstacles = _obstacles(night, layout_seed, weather)
+	run.beam_range_ratio = WeatherRules.apply(BALANCE, weather).beam_range_ratio
 	run.view = _screen(view_size)
 	run.oil = BALANCE.tank_size
 	run.beam_angle = deg_to_rad(BALANCE.beam_start_angle_deg)
@@ -102,8 +111,9 @@ func _play(
 	return run
 
 
-func _obstacles(night: NightSchedule, layout_seed: int) -> Array[RockData]:
-	return HazardGenerator.generate(night, BALANCE, layout_seed).obstacles()
+func _obstacles(night: NightSchedule, layout_seed: int, weather: Weather = null) -> Array[RockData]:
+	var layout_balance: Balance = WeatherRules.apply(BALANCE, weather)
+	return HazardGenerator.generate(night, layout_balance, layout_seed).obstacles()
 
 
 func _burn(run: Run) -> void:
@@ -144,7 +154,7 @@ func _point_of(sailing: Sailing) -> Vector2:
 func _is_lit(run: Run, point: Vector2) -> bool:
 	var lamp: Vector2 = NightRules.lighthouse_position(BALANCE, NightRules.base_size())
 	var off_axis: float = absf(angle_difference(run.beam_angle, (point - lamp).angle()))
-	var range_px: float = BALANCE.beam_range_ratio * NightRules.base_size().y
+	var range_px: float = run.beam_range_ratio * NightRules.base_size().y
 	var in_range: bool = lamp.distance_to(point) <= range_px
 	return run.lamp_on and in_range and off_axis <= deg_to_rad(BALANCE.beam_angle_deg) * 0.5
 
@@ -305,3 +315,33 @@ func test_later_nights_save_every_ship_if_the_lamp_is_used_only_when_needed() ->
 				_report("%s seed %d, saves oil, %s" % [night.id, layout_seed, view_size], run)
 				assert_eq(run.wrecks.size(), 0, night.id)
 				assert_eq(run.saved, night.ships.size(), night.id)
+
+
+## Every shipped weather that shortens the beam, with the nights it can come on.
+func _weather_nights() -> Dictionary:
+	var found: Dictionary = {}
+	for resource: Resource in ContentLoader.load_all(WEATHER_DIR):
+		var weather: Weather = resource as Weather
+		if weather == null or weather.beam_range_multiplier >= 1.0:
+			continue
+		var nights: Array[NightSchedule] = []
+		for night: NightSchedule in [HARDER_NIGHT] + LATER_NIGHTS:
+			for day: int in range(weather.first_day, BALANCE.difficulty_cap_day + 1):
+				if night.covers_day(day) and not night in nights:
+					nights.append(night)
+		found[weather] = nights
+	return found
+
+
+## The shorter beam of a rainy night still lets a careful keeper save every ship, with the
+## islands placed for it.
+func test_rainy_nights_save_every_ship_if_the_lamp_is_used_only_when_needed() -> void:
+	var weather_nights: Dictionary = _weather_nights()
+	assert_false(weather_nights.is_empty(), "no weather shortens the beam")
+	for weather: Weather in weather_nights:
+		for night: NightSchedule in weather_nights[weather]:
+			for layout_seed: int in SEEDS:
+				var run: Run = _play(night, layout_seed, VIEWS[0], 0.0, REACTION_S, weather)
+				_report("%s in %s, seed %d" % [night.id, weather.id, layout_seed], run)
+				assert_eq(run.wrecks.size(), 0, "%s in %s" % [night.id, weather.id])
+				assert_eq(run.saved, night.ships.size(), "%s in %s" % [night.id, weather.id])

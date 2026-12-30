@@ -78,6 +78,16 @@ func test_switching_the_lamp_hides_the_beam() -> void:
 	assert_false(beam.visible)
 
 
+func test_the_beam_haze_fades_out_before_the_horizon() -> void:
+	var lighthouse: Lighthouse = _night.get_node("Lighthouse")
+	var beam: BeamView = _of_type(lighthouse.get_node("Beam"), BeamView)
+	var haze: MeshInstance3D = _of_type(beam, MeshInstance3D)
+	var material: ShaderMaterial = haze.material_override
+	var horizon_z: float = material.get_shader_parameter("horizon_z")
+	var fade_start_z: float = material.get_shader_parameter("fade_start_z")
+	assert_lt(horizon_z, fade_start_z, "The fade starts on the lamp's side of the horizon")
+
+
 func test_the_night_stays_within_the_light_budget() -> void:
 	var lights: Array[Node] = _night.find_children("*", "SpotLight3D", true, false)
 	lights.append_array(_night.find_children("*", "OmniLight3D", true, false))

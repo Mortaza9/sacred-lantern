@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="72" viewBox="0 0 96 72">
+  <!-- An unread letter: a closed envelope with a wax seal. Shown at 96 x 72. -->
+  <rect x="4" y="8" width="88" height="60" rx="8" fill="#8B6E4E"/>
+  <rect x="7" y="11" width="82" height="54" rx="6" fill="#F6EAD2"/>
+  <path d="M7 62 L38 38 M89 62 L58 38" stroke="#D9C4A0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M8 14 L48 44 L88 14 Z" fill="#EBDBBB" stroke="#8B6E4E" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="48" cy="42" r="11" fill="#C9483C"/>
+  <circle cx="48" cy="42" r="6" fill="none" stroke="#E7877C" stroke-width="2.5"/>
+</svg>

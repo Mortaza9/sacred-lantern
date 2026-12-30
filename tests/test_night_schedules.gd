@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 extends GutTest
 ## Checks every hand-written night in data/nights against the rules its routes must follow,
 ## with the islands of many random layouts. It runs on the shipped data/balance.tres on
@@ -11,6 +12,7 @@ const HARDER_NIGHT: NightSchedule = preload("res://data/nights/night_harder.tres
 const LIGHTHOUSE_SCENE: PackedScene = preload("res://scenes/night/lighthouse.tscn")
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
 const NIGHTS_DIR: String = "res://data/nights"
+const WEATHER_DIR: String = "res://data/weather"
 const DELTA: float = 1.0 / 60.0
 ## Distance between the points checked along a route.
 const SAMPLE_STEP_PX: float = 4.0
@@ -42,6 +44,39 @@ func _obstacles(night: NightSchedule, layout_seed: int) -> Array[RockData]:
 	var key: String = "%s/%d" % [night.id, layout_seed]
 	if not _layouts.has(key):
 		_layouts[key] = HazardGenerator.generate(night, BALANCE, layout_seed)
+	return (_layouts[key] as HazardLayout).obstacles()
+
+
+## Every shipped weather that shortens the beam.
+func _weathers() -> Array[Weather]:
+	var found: Array[Weather] = []
+	for resource: Resource in ContentLoader.load_all(WEATHER_DIR):
+		var weather: Weather = resource as Weather
+		if weather != null and weather.beam_range_multiplier < 1.0:
+			found.append(weather)
+	return found
+
+
+## The nights that can be played on a day when this weather may come, as the planner picks
+## them: days past the cap play the cap day's nights.
+func _nights_in(weather: Weather) -> Array[NightSchedule]:
+	var found: Array[NightSchedule] = []
+	for night: NightSchedule in _nights():
+		for day: int in range(weather.first_day, BALANCE.difficulty_cap_day + 1):
+			if night.covers_day(day) and not night in found:
+				found.append(night)
+	return found
+
+
+## Every island and rock of a night's layout for a seed, placed for the weather's beam as
+## GameState.begin_night does.
+func _weather_obstacles(
+	night: NightSchedule, weather: Weather, layout_seed: int
+) -> Array[RockData]:
+	var key: String = "%s/%s/%d" % [night.id, weather.id, layout_seed]
+	if not _layouts.has(key):
+		var weather_balance: Balance = WeatherRules.apply(BALANCE, weather)
+		_layouts[key] = HazardGenerator.generate(night, weather_balance, layout_seed)
 	return (_layouts[key] as HazardLayout).obstacles()
 
 
@@ -339,6 +374,68 @@ func test_danger_zones_on_routes_are_within_beam_range() -> void:
 					if _is_in_any_zone(at.origin, obstacles, spawn.ship_type):
 						farthest = maxf(farthest, at.origin.distance_to(lamp))
 				assert_between(farthest, 1.0, range_px, _label(night, layout_seed, i))
+
+
+func test_a_shortening_weather_can_come_on_some_shipped_night() -> void:
+	var weathers: Array[Weather] = _weathers()
+	assert_false(weathers.is_empty(), "no weather shortens the beam")
+	for weather: Weather in weathers:
+		assert_false(_nights_in(weather).is_empty(), weather.id)
+
+
+func test_every_night_that_can_be_rainy_has_a_fallback_seed_that_works_in_the_rain() -> void:
+	for weather: Weather in _weathers():
+		var weather_balance: Balance = WeatherRules.apply(BALANCE, weather)
+		for night: NightSchedule in _nights_in(weather):
+			var layout: HazardLayout = HazardGenerator.try_generate(
+				night, weather_balance, night.fallback_seed
+			)
+			assert_not_null(layout, "%s fallback seed in %s" % [night.id, weather.id])
+
+
+func test_rainy_nights_are_laid_out_without_the_fallback() -> void:
+	for weather: Weather in _weathers():
+		var weather_balance: Balance = WeatherRules.apply(BALANCE, weather)
+		for night: NightSchedule in _nights_in(weather):
+			for layout_seed: int in SEEDS:
+				var layout: HazardLayout = HazardGenerator.generate(
+					night, weather_balance, layout_seed
+				)
+				assert_false(layout.used_fallback, "%s seed %d" % [night.id, layout_seed])
+
+
+func test_danger_zones_on_routes_are_within_the_weather_beam_range() -> void:
+	var lamp: Vector2 = NightRules.lighthouse_position(BALANCE, NightRules.base_size())
+	for weather: Weather in _weathers():
+		var range_px: float = (
+			BALANCE.beam_range_ratio * weather.beam_range_multiplier * NightRules.base_size().y
+		)
+		for night: NightSchedule in _nights_in(weather):
+			for layout_seed: int in SEEDS:
+				var obstacles: Array[RockData] = _weather_obstacles(night, weather, layout_seed)
+				for i: int in night.ships.size():
+					var spawn: ShipSpawn = night.ships[i]
+					var farthest: float = 0.0
+					for at: Transform2D in _samples(spawn.route):
+						if _is_in_any_zone(at.origin, obstacles, spawn.ship_type):
+							farthest = maxf(farthest, at.origin.distance_to(lamp))
+					var label: String = "%s in %s" % [_label(night, layout_seed, i), weather.id]
+					assert_between(farthest, 1.0, range_px, label)
+
+
+func test_every_unlit_ship_would_still_wreck_in_the_rain() -> void:
+	for weather: Weather in _weathers():
+		for night: NightSchedule in _nights_in(weather):
+			for layout_seed: int in SEEDS:
+				var obstacles: Array[RockData] = _weather_obstacles(night, weather, layout_seed)
+				for i: int in night.ships.size():
+					var spawn: ShipSpawn = night.ships[i]
+					var rise: float = (
+						BALANCE.danger_rise_per_s * spawn.ship_type.danger_rate_multiplier
+					)
+					var seconds: float = _seconds_in_zones(obstacles, spawn)
+					var label: String = "%s in %s" % [_label(night, layout_seed, i), weather.id]
+					assert_gt(seconds, NightRules.DANGER_MAX / rise, label)
 
 
 func test_every_ship_leaves_a_phone_screen_before_the_night_ends() -> void:

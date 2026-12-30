@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeatherLook" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather_look.gd" id="1_look"]
+[ext_resource type="AudioStream" uid="uid://dn3amdkc3848q" path="res://audio/rain_loop.wav" id="2_rain"]
+
+[resource]
+script = ExtResource("1_look")
+cloud_cover = 0.9
+star_scale = 0.0
+moon_alpha = 0.25
+cloud_color = Color(0.2, 0.22, 0.32, 1)
+ambient_energy_scale = 0.8
+moon_energy_scale = 0.6
+rain_amount = 0.55
+ambience = ExtResource("2_rain")
