@@ -57,11 +57,17 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
 - [ ] 30 letters (English)
 - [ ] Island growth stages and the cat
 - [ ] Game playable from day 1 to day 40
+- [ ] Varied ship routes: mirror and shuffle routes per night, and/or more nights per day range
+  (today each day range has one night, so paths repeat; SPEC says "fixed routes", agree wording first)
 
 ## Milestone 5: Polish and beta (5 weeks)
 
 - [ ] French translation
 - [ ] Accessibility options
+- [ ] Icon buttons: symbols instead of words on the buttons (smooth vector icons, still with a
+  tr() label for screen readers and where an icon alone is unclear)
+- [ ] Pause button on the night (SPEC: "pause" in the night HUD; none exists yet), opening a
+  pause menu with resume and settings (whether it can also leave the night is still to decide)
 - [ ] Performance: 60 fps on a low-end phone
 - [ ] Tablets: own framing for the perspective night, or wider routes (on 3:4 the view reaches
   past where routes start, and very wide screens run past the sea and sky)
