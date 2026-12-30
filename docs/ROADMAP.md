@@ -45,7 +45,6 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
 - [x] Rain weather
 - [x] First 5 letters
 - [x] Settings screen (volume, haptics, language)
-- [ ] iOS test build
 - [ ] First outside playtest with 5 to 10 players
 
 ## Milestone 4: Content, alpha (6 weeks)
@@ -73,6 +72,7 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
   past where routes start, and very wide screens run past the sea and sky)
 - [ ] In-app purchase: free trial + unlock + restore
 - [ ] Store pages, privacy policy, ratings
+- [ ] iOS test build (needs a Mac with Xcode; moved from Milestone 3)
 - [ ] Google Play closed test and TestFlight beta
 
 ## Milestone 6: Release candidate (2 weeks)
