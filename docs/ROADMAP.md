@@ -41,7 +41,7 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
 
 ## Milestone 3: Vertical slice (4 weeks)
 
-- [ ] Final art and audio for days 1 to 3 (smooth vector style)
+- [x] Final art and audio for days 1 to 3 (smooth vector style)
 - [x] Rain weather
 - [x] First 5 letters
 - [x] Settings screen (volume, haptics, language)
