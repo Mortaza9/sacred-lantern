@@ -3,7 +3,8 @@ extends Resource
 ## How a ship type is built in 3D. "Along" values are fractions of half the hull length (bow
 ## is +1), "across" of half the width, and heights of the width.
 
-enum Cabin { WHEELHOUSE, BRIDGE }
+## NONE is an open boat with nothing built on deck.
+enum Cabin { WHEELHOUSE, BRIDGE, NONE }
 
 @export_group("Hull")
 ## Outline as (along, across) points around the hull.
@@ -34,6 +35,8 @@ enum Cabin { WHEELHOUSE, BRIDGE }
 @export var cabin_color: Color = Color(0.92, 0.9, 0.85)
 @export var roof_color: Color = Color(0.2, 0.42, 0.52)
 @export var window_color: Color = Color(1.0, 0.82, 0.46)
+## A passenger deck on top of a wheelhouse cabin, both with a long row of lit windows.
+@export var upper_deck: bool = false
 @export var has_funnel: bool = false
 @export var funnel_color: Color = Color(0.86, 0.33, 0.2)
 
@@ -41,6 +44,10 @@ enum Cabin { WHEELHOUSE, BRIDGE }
 @export var mast_along: PackedFloat32Array = PackedFloat32Array()
 @export var mast_height_ratio: float = 1.3
 @export var has_boom: bool = false
+## Sails on each mast. With a boom, one sail runs fore and aft from the mast to the boom;
+## without, this many square sails hang one above the other.
+@export var sail_count: int = 0
+@export var sail_color: Color = Color(0.92, 0.88, 0.78)
 
 @export_group("Cargo")
 ## Containers along, across and high. Any zero means none.
@@ -55,3 +62,12 @@ enum Cabin { WHEELHOUSE, BRIDGE }
 ## Lanterns as (along, height above the deck, across).
 @export var lanterns: PackedVector3Array = PackedVector3Array([Vector3(-0.2, 0.6, 0.0)])
 @export var has_nav_lights: bool = false
+## Tints the lanterns and their halos. White keeps the night's lamp colour; a darker or more
+## see-through tint makes a dimmer lantern.
+@export var lantern_color: Color = Color.WHITE
+
+@export_group("Spirit")
+## Drawn pale and see-through, with tattered sails (art/shaders/ghost.gdshader).
+@export var ghostly: bool = false
+## Played once when the keeper sights this visitor in the beam. Null plays nothing.
+@export var sighted_sound: AudioStream

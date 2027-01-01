@@ -215,12 +215,17 @@ func test_night_pays_for_the_safe_exit_and_not_for_the_wreck() -> void:
 	assert_eq(GameState.coins, coins_before + 10, "The keeper keeps the night's coins")
 
 
-func test_hud_never_takes_touches() -> void:
+## The fog horn button keeps its own touches (test_touch.gd); every other touch goes through.
+func test_hud_takes_no_touches_but_the_horn_buttons() -> void:
 	var hud: NightHud = HUD_SCENE.instantiate()
 	add_child_autofree(hud)
 	var controls: Array[Node] = hud.find_children("*", "Control", true, false)
 	assert_gt(controls.size(), 0)
 	for control: Control in controls:
+		if control is HornButton:
+			# PASS, so a drag from a finger that went down elsewhere goes on through it.
+			assert_eq(control.mouse_filter, Control.MOUSE_FILTER_PASS)
+			continue
 		assert_eq(control.mouse_filter, Control.MOUSE_FILTER_IGNORE, str(control.name))
 
 

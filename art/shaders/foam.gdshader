@@ -11,6 +11,9 @@ uniform vec4 color : source_color;
 // The band's width compared with the rock's size, as the mesh was built.
 uniform float width_ratio;
 
+// How much of it shows, from 0 to 1: lower while its island is hidden in fog.
+instance uniform float reveal = 1.0;
+
 varying vec2 px;
 
 float hash(vec2 p) {
@@ -66,5 +69,5 @@ void fragment() {
 			* (0.6 + 0.4 * froth(px * 0.15 + TIME * 0.3));
 	float edge = 1.0 - smoothstep(0.85, 1.0, reach);
 	ALBEDO = color.rgb;
-	ALPHA = clamp(max(burst, wash), 0.0, 1.0) * edge * color.a;
+	ALPHA = clamp(max(burst, wash), 0.0, 1.0) * edge * color.a * reveal;
 }

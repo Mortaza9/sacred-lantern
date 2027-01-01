@@ -1,7 +1,8 @@
 // The danger ring, lying on the water: a faint full circle and an arc that fills clockwise
 // from the top. Lengths are play world pixels, the mesh's own units.
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+// Ignores fog: a ship in danger must always read.
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 uniform vec4 fill_color : source_color;
 uniform vec4 track_color : source_color;

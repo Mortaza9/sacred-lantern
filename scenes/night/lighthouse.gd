@@ -114,6 +114,11 @@ func is_area_lit(area: Area2D) -> bool:
 	return _lamp_on and _beam.is_area_lit(area)
 
 
+## True when the lamp is on and its cone touches any part of the circle, in the play world.
+func is_circle_lit(centre: Vector2, radius: float) -> bool:
+	return _lamp_on and _beam.is_circle_lit(centre, radius)
+
+
 func _handle_touch(event: InputEventScreenTouch) -> void:
 	var point: Vector2 = _to_world(event.position)
 	if event.pressed:

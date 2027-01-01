@@ -9,6 +9,6 @@ name_key = "UPGRADE_WIDER_LENS"
 description_key = "UPGRADE_WIDER_LENS_DESC"
 sort_order = 10
 max_level = 3
-coin_costs = Array[int]([80, 200, 450])
+coin_costs = Array[int]([60, 150, 340])
 stat = "beam_angle_deg"
 value_per_level = 7.0

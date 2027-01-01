@@ -1,9 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/night_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scenes/ui/coin_icon.gd" id="2_coin"]
 [ext_resource type="Script" path="res://scenes/ui/oil_gauge.gd" id="3_oil"]
 [ext_resource type="Script" path="res://scenes/ui/safe_area_margin.gd" id="4_safe"]
+[ext_resource type="Script" path="res://scenes/ui/horn_button.gd" id="5_horn"]
+[ext_resource type="Texture2D" path="res://art/icons/fog_horn.svg" id="6_horn_icon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
 bg_color = Color(0.07, 0.11, 0.2, 0.85)
@@ -84,3 +86,15 @@ empty_color = Color(1, 0.95, 0.84, 1)
 outline_color = Color(0.07, 0.11, 0.2, 1)
 track_style = SubResource("StyleBoxFlat_track")
 fill_style = SubResource("StyleBoxFlat_fill")
+
+[node name="Horn" type="Control" parent="Root/SafeArea"]
+visible = false
+custom_minimum_size = Vector2(168, 168)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+script = ExtResource("5_horn")
+icon = ExtResource("6_horn_icon")
+icon_size = Vector2(104, 104)
+plate_color = Color(0.07, 0.11, 0.2, 0.85)
+rim_color = Color(1, 0.95, 0.84, 1)

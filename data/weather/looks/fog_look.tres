@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeatherLook" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather_look.gd" id="1_look"]
+[ext_resource type="AudioStream" path="res://audio/fog_loop.wav" id="2_fog"]
+
+[resource]
+script = ExtResource("1_look")
+cloud_cover = 0.8
+star_scale = 0.0
+moon_alpha = 0.4
+cloud_color = Color(0.3, 0.34, 0.44, 1)
+ambient_energy_scale = 0.9
+moon_energy_scale = 0.5
+fog_color = Color(0.24, 0.3, 0.4, 1)
+fog_density = 0.9
+fog_curve = 1.0
+fog_light_energy = 1.0
+fog_sky_px = 220.0
+ambience = ExtResource("2_fog")

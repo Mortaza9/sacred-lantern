@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "efficient_wick"
+name_key = "UPGRADE_EFFICIENT_WICK"
+description_key = "UPGRADE_EFFICIENT_WICK_DESC"
+sort_order = 50
+max_level = 2
+coin_costs = Array[int]([115, 300])
+stat = "oil_use_per_s"
+value_per_level = -0.2

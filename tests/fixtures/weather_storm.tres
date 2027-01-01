@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Weather" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather.gd" id="1_weather"]
+
+[resource]
+script = ExtResource("1_weather")
+id = "storm"
+name_key = "WEATHER_STORM"
+first_day = 21
+guaranteed_day = 22
+chance = 0.1
+sway_px = 40.0
+sway_period_s = 6.0
+damage_count = Vector2i(1, 2)
+driftwood_found = Vector2i(8, 12)

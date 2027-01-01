@@ -49,22 +49,21 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
 
 ## Milestone 4: Content, alpha (6 weeks)
 
-- [ ] All 5 ship types
-- [ ] Fog and storm weather
-- [ ] All 8 upgrades and repairs
-- [ ] 6 random events
+- [x] All 5 ship types
+- [x] Fog and storm weather
+- [x] All 8 upgrades and repairs
+- [x] 6 random events
 - [ ] 30 letters (English)
-- [ ] Island growth stages and the cat
+- [x] Island growth stages and the cat
 - [ ] Game playable from day 1 to day 40
-- [ ] Varied ship routes: mirror and shuffle routes per night, and/or more nights per day range
-  (today each day range has one night, so paths repeat; SPEC says "fixed routes", agree wording first)
+- [x] Varied ship routes: 13 nights (2-3 per day range), each played mirrored half the time;
+  no timing shuffle (SPEC wording agreed: "hand-written routes … may be played mirrored")
 
 ## Milestone 5: Polish and beta (5 weeks)
 
-- [ ] French translation
+- [ ] Remove French translation, use only english
 - [ ] Accessibility options
-- [ ] Icon buttons: symbols instead of words on the buttons (smooth vector icons, still with a
-  tr() label for screen readers and where an icon alone is unclear)
+- [ ] Icon buttons: symbols instead of words on the buttons (smooth vector icons, still with a tr() label for screen readers and where an icon alone is unclear), add back button
 - [ ] Pause button on the night (SPEC: "pause" in the night HUD; none exists yet), opening a
   pause menu with resume and settings (whether it can also leave the night is still to decide)
 - [ ] Performance: 60 fps on a low-end phone
@@ -72,7 +71,6 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
   past where routes start, and very wide screens run past the sea and sky)
 - [ ] In-app purchase: free trial + unlock + restore
 - [ ] Store pages, privacy policy, ratings
-- [ ] iOS test build (needs a Mac with Xcode; moved from Milestone 3)
 - [ ] Google Play closed test and TestFlight beta
 
 ## Milestone 6: Release candidate (2 weeks)
@@ -83,6 +81,7 @@ and at most 1 calls aiming frustrating. If not, up to two rework rounds before q
 
 ## Phase 2: PC and web
 
+- [ ] iOS test build (needs a Mac with Xcode; moved from Milestone 3)
 - [ ] Mouse and keyboard controls
 - [ ] Steam build
 - [ ] Free web demo on itch.io

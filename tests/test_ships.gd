@@ -1,10 +1,17 @@
 extends GutTest
-## Tests for ships sailing their routes and for spawning them on schedule.
+## Tests for ships sailing their routes and for spawning them on schedule, and for the
+## storm's sway on top of easing aside.
 
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
 const FISHING_BOAT: ShipType = preload("res://data/ships/fishing_boat.tres")
 const STEP_S: float = 0.1
+const FIXTURE_BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const FIXTURE_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
+const STORM: Weather = preload("res://tests/fixtures/weather_storm.tres")
+const DELTA: float = 1.0 / 60.0
+const STORM_ROUTE_PX: float = 4000.0
+const STORM_ROCK: Vector2 = Vector2(600.0, 800.0)
 
 
 func after_each() -> void:
@@ -94,3 +101,65 @@ func test_beam_detects_the_hull_at_its_drawn_size() -> void:
 	var hull: CapsuleShape2D = shape.shape
 	assert_almost_eq(hull.height, FISHING_BOAT.length_px * 1.5, 0.001)
 	assert_almost_eq(hull.radius, FISHING_BOAT.width_px * 0.75, 0.001)
+
+
+# --- Storm sway ---
+
+
+func _storm_ship(from: Vector2, phase: float = 0.35, b: Balance = null) -> Ship:
+	var path: Path2D = Path2D.new()
+	path.curve = _route(from, from + Vector2(STORM_ROUTE_PX, 0.0))
+	add_child_autofree(path)
+	var ship: Ship = SHIP_SCENE.instantiate()
+	path.add_child(ship)
+	var tuning: Balance = b if b != null else WeatherRules.apply(FIXTURE_BALANCE, STORM)
+	ship.setup(FIXTURE_BOAT, tuning, null, phase)
+	ship.set_physics_process(false)
+	return ship
+
+
+func test_an_unlit_ship_in_open_water_sways_either_side_of_its_route() -> void:
+	var ship: Ship = _storm_ship(Vector2(0.0, 1500.0))
+	var none: Array[RockData] = []
+	var lowest: float = 0.0
+	var highest: float = 0.0
+	for i: int in roundi(STORM.sway_period_s * 2.0 / DELTA):
+		ship.step_night(DELTA, false, none)
+		ship._physics_process(DELTA)
+		lowest = minf(lowest, ship.get_side_offset())
+		highest = maxf(highest, ship.get_side_offset())
+		assert_eq(ship.get_avoid_offset(), 0.0)
+	assert_almost_eq(lowest, -STORM.sway_px, 1.0)
+	assert_almost_eq(highest, STORM.sway_px, 1.0)
+
+
+func test_easing_aside_and_the_sway_never_pass_the_most_offset() -> void:
+	var b: Balance = WeatherRules.apply(FIXTURE_BALANCE, STORM)
+	# Little room to ease aside, so the ship holds the most of it and sways against the limit
+	# once the rock is astern.
+	b.avoid_offset_max_px = 60.0
+	var most: float = b.avoid_offset_max_px
+	var rocks: Array[RockData] = [IslandData.circle(STORM_ROCK, 70.0)]
+	var ship: Ship = _storm_ship(STORM_ROCK + Vector2(-300.0, 95.0), 0.35, b)
+	var widest: float = 0.0
+	for i: int in roundi(14.0 / DELTA):
+		ship.step_night(DELTA, true, rocks)
+		ship._physics_process(DELTA)
+		assert_between(ship.get_side_offset(), -most, most)
+		assert_between(ship.get_avoid_offset(), -most, most)
+		widest = maxf(widest, absf(ship.get_side_offset()))
+	assert_almost_eq(widest, most, 0.5, "it eased all the way aside, sway on top")
+
+
+func test_the_sway_never_carries_a_ship_into_danger() -> void:
+	var b: Balance = WeatherRules.apply(FIXTURE_BALANCE, STORM)
+	var reach: float = b.danger_radius_ship_lengths * FIXTURE_BOAT.length_px
+	var rocks: Array[RockData] = [IslandData.circle(STORM_ROCK, 70.0)]
+	# The route itself passes just clear of the danger reach.
+	for phase_ship: int in 4:
+		var from: Vector2 = STORM_ROCK + Vector2(-400.0, 70.0 + reach + 2.0)
+		var ship: Ship = _storm_ship(from, ShipRules.sway_phase(phase_ship))
+		for i: int in roundi(20.0 / DELTA):
+			ship.step_night(DELTA, false, rocks)
+			ship._physics_process(DELTA)
+		assert_eq(ship.get_danger(), 0.0, "ship %d" % phase_ship)

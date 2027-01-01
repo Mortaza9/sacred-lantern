@@ -9,6 +9,6 @@ name_key = "UPGRADE_SMOOTH_GEARS"
 description_key = "UPGRADE_SMOOTH_GEARS_DESC"
 sort_order = 30
 max_level = 2
-coin_costs = Array[int]([120, 300])
+coin_costs = Array[int]([90, 225])
 stat = "beam_rotation_deg_s"
 value_per_level = 45.0

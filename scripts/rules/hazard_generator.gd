@@ -4,12 +4,15 @@ extends RefCounted
 ## and seed always give the same layout, so it can be unit tested.
 ##
 ## Each route that no island covers yet gets one beside it, inside its spawn's hazard window,
-## close enough that the ship wrecks if it is never lit. No route is ever in danger outside
+## close enough that the ship wrecks if it is never lit; a ship that does not fear rocks needs
+## none, though islands still keep clear of its hull. No route is ever in danger outside
 ## its own window, so a night keeps the pacing it was written with. Then extra islands go
 ## anywhere in Balance.hazard_area_px, up to a count rolled from the night's island_count.
 ## They too must keep every route's danger inside its window. Every island
 ## must keep clear of every hull, the lighthouse and the other islands, and every danger it
 ## makes must show on every screen, within beam range, and push ships one way only.
+## A storm's sway needs nothing here: it dies away near rocks (ShipRules.sway_shelter), so
+## every ship sails near them just as these checks expect.
 
 # These three set how finely the checks look, not how the game plays: tuning numbers that
 # change outcomes are in Balance.
@@ -226,8 +229,11 @@ static func _place_anywhere(
 	return null
 
 
-## True when an unlit ship on the route surely wrecks before the night ends.
+## True when an unlit ship on the route surely wrecks before the night ends, or when its
+## ship does not fear rocks and so needs no island.
 static func _is_covered(route: SampledRoute, obstacles: Array[RockData], b: Balance) -> bool:
+	if ShipRules.is_rock_immune(route.type):
+		return true
 	var fill_s: float = unlit_fill_time_s(route, obstacles, b, b.hazard_danger_margin_s)
 	return route.spawn_s + fill_s < b.night_duration_s
 
@@ -277,6 +283,9 @@ static func _fits_route(
 			continue
 		if not _hull_clears(route.points[i], route.headings[i], route.type, own, b):
 			return false
+		# A ship that does not fear rocks is never in danger, so only its hull matters.
+		if ShipRules.is_rock_immune(route.type):
+			continue
 		# A wreck in danger anywhere here drifts on in a straight line: it must not slide onto
 		# this island or any other.
 		var in_danger: bool = NightRules.find_near_rock(point, all, route.type.length_px, b) != null
@@ -326,7 +335,8 @@ static func _danger_point_is_fair(
 	if i < route.first_i or i > route.last_i:
 		return false
 	var point: Vector2 = route.points[i]
-	if point.distance_to(route.lamp) > route.beam_range_px:
+	# Half a step of room: danger can reach that far past the last point checked.
+	if point.distance_to(route.lamp) > route.beam_range_px - SAMPLE_STEP_PX * 0.5:
 		return false
 	var reach: float = _ship_reach(route.type, b)
 	for share: float in OFFSET_SHARES:

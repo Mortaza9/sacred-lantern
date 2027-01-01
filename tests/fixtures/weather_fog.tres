@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Weather" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather.gd" id="1_weather"]
+
+[resource]
+script = ExtResource("1_weather")
+id = "fog"
+name_key = "WEATHER_FOG"
+first_day = 11
+guaranteed_day = 12
+chance = 0.15
+beam_range_multiplier = 0.7
+hides_hazards = true

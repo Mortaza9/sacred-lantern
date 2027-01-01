@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Weather" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather.gd" id="1_weather"]
+[ext_resource type="Script" path="res://scripts/data/ship_spawn.gd" id="2_spawn"]
+[ext_resource type="Resource" path="res://tests/fixtures/ghost_ship.tres" id="3_ghost"]
+
+[sub_resource type="Curve2D" id="Curve2D_ghost_line"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -330, 450, 0, 0, 0, 0, 1410, 450)
+}
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_ghost_visit"]
+script = ExtResource("2_spawn")
+ship_type = ExtResource("3_ghost")
+delay_after_first_s = 12.0
+route = SubResource("Curve2D_ghost_line")
+hazard_window = Vector2(0, 1)
+
+[resource]
+script = ExtResource("1_weather")
+id = "fog"
+name_key = "WEATHER_FOG"
+first_day = 11
+guaranteed_day = 12
+chance = 0.15
+beam_range_multiplier = 0.7
+hides_hazards = true
+visitor = SubResource("Resource_ghost_visit")
+visitor_chance = 0.1
+visitor_first_day = 21

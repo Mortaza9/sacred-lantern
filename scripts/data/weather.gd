@@ -18,5 +18,25 @@ extends Resource
 @export var is_fallback: bool = false
 ## The beam's range is multiplied by this: 0.9 is 10% shorter.
 @export var beam_range_multiplier: float = 1.0
+## Islands and their rocks stay hidden until the beam falls on them (fog).
+@export var hides_hazards: bool = false
+## Waves push ships to and fro across their routes, up to this far either side (storm).
+## 0 is calm water.
+@export var sway_px: float = 0.0
+## Seconds for one full sway, there and back.
+@export var sway_period_s: float = 0.0
+## Fewest and most parts the lighthouse may lose to the weather by the next day (storm).
+@export var damage_count: Vector2i = Vector2i.ZERO
+## Fewest and most driftwood washed up by the next day (storm).
+@export var driftwood_found: Vector2i = Vector2i.ZERO
+## A ship that may visit on this weather's nights, such as the ghost ship in fog. It joins the
+## night's own ships (WeatherRules.visitor_comes), so its delay must come before the last ship
+## of every night it can join: a visitor still waiting when they have all left never shows.
+## Null is a weather with no visitor.
+@export var visitor: ShipSpawn
+## Share of this weather's nights the visitor comes on, from 0 to 1.
+@export var visitor_chance: float = 0.0
+## First day the visitor may come.
+@export var visitor_first_day: int = 1
 ## How it looks and sounds. Null keeps the plain night of visuals.tres.
 @export var look: WeatherLook

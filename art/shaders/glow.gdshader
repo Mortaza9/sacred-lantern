@@ -1,6 +1,7 @@
 // A round halo that always faces the camera.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
+// Halos ignore fog, so lanterns shine through it: what the keeper steers by.
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, fog_disabled;
 
 uniform vec4 color : source_color;
 uniform float alpha = 1.0;

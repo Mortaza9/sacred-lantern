@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ShipLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ship_look.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+hull_outline = PackedVector2Array(1, 0, 0.8, -0.55, 0.45, -0.95, -0.2, -1, -0.9, -0.98, -1, -0.7, -1, 0.7, -0.9, 0.98, -0.2, 1, 0.45, 0.95, 0.8, 0.55)
+hull_color = Color(0.14, 0.33, 0.56, 1)
+trim_color = Color(0.95, 0.95, 0.92, 1)
+deck_color = Color(0.62, 0.6, 0.56, 1)
+freeboard_ratio = 0.34
+cabin_along = -0.05
+cabin_size_ratio = Vector3(0.62, 0.4, 0.76)
+cabin_color = Color(0.96, 0.95, 0.92, 1)
+roof_color = Color(0.14, 0.33, 0.56, 1)
+upper_deck = true
+has_funnel = true
+funnel_color = Color(0.86, 0.26, 0.2, 1)
+mast_along = PackedFloat32Array(0.66)
+mast_height_ratio = 0.75
+lanterns = PackedVector3Array(0.66, 0.78, 0, -0.92, 0.35, 0)
+has_nav_lights = true

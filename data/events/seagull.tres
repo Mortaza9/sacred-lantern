@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GameEvent" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/game_event.gd" id="1_event"]
+[ext_resource type="Texture2D" path="res://art/icons/event_seagull.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_event")
+id = "seagull"
+title_key = "EVENT_SEAGULL_TITLE"
+body_key = "EVENT_SEAGULL_BODY"
+icon = ExtResource("2_icon")
+coins = 5
+decoration_id = "shell"

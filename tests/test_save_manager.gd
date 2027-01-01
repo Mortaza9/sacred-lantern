@@ -4,9 +4,12 @@ extends GutTest
 ## file, the pre-night snapshot and the signals that write the save.
 
 const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const LENS: RepairPart = preload("res://tests/fixtures/repair_lens.tres")
+const GEARS: RepairPart = preload("res://tests/fixtures/repair_gears.tres")
 
 var _shipped_balance: Balance
 var _shipped_upgrades: Array[Upgrade]
+var _shipped_parts: Array[RepairPart] = []
 
 
 func before_each() -> void:
@@ -14,6 +17,8 @@ func before_each() -> void:
 	_shipped_upgrades = GameState.upgrades
 	GameState.balance = BALANCE
 	GameState.upgrades = []
+	_shipped_parts = GameState.repair_parts.duplicate()
+	GameState.repair_parts.assign([LENS, GEARS])
 	GameState.from_dict({})
 	SaveManager.delete_save()
 
@@ -22,6 +27,7 @@ func after_each() -> void:
 	SaveManager.delete_save()
 	GameState.balance = _shipped_balance
 	GameState.upgrades = _shipped_upgrades
+	GameState.repair_parts.assign(_shipped_parts)
 	GameState.selected_night = null
 	GameState.night_layout = null
 	GameState.from_dict({})
@@ -291,3 +297,40 @@ func test_a_loaded_game_without_a_seed_gets_one() -> void:
 	GameState.from_dict({})
 	SaveManager.load_game()
 	assert_ne(GameState.run_seed, 0)
+
+
+func test_a_version_two_save_loads_with_nothing_damaged() -> void:
+	GameState.damaged_parts.assign(["lens"])
+	var old_save: Dictionary = {"version": 2, "day": 6, "coins": 40, "driftwood": 3}
+	_write_text(SaveManager.save_path, JSON.stringify(old_save))
+	assert_true(SaveManager.load_game())
+	assert_eq(GameState.damaged_parts.size(), 0)
+	assert_eq(GameState.day, 6)
+	assert_eq(GameState.driftwood, 3)
+
+
+func test_damaged_parts_round_trip_through_a_version_three_save() -> void:
+	_set_some_progress()
+	GameState.damaged_parts.assign(["gears", "lens"])
+	assert_true(SaveManager.save_game())
+	var saved: Dictionary = _read_saved_file()
+	assert_eq(int(saved["version"]), 3)
+	GameState.from_dict({})
+	assert_eq(GameState.damaged_parts.size(), 0)
+	assert_true(SaveManager.load_game())
+	assert_eq(GameState.damaged_parts, ["gears", "lens"] as Array[String])
+
+
+func test_unknown_or_repeated_damaged_parts_are_dropped_on_load() -> void:
+	GameState.from_dict({"damaged_parts": ["lens", "sails", 7, "lens"]})
+	assert_eq(GameState.damaged_parts, ["lens"] as Array[String])
+	GameState.from_dict({"damaged_parts": "lens"})
+	assert_eq(GameState.damaged_parts.size(), 0)
+
+
+func test_a_repair_writes_the_file() -> void:
+	GameState.from_dict({"damaged_parts": ["lens"], "coins": 100, "driftwood": 10})
+	assert_true(GameState.repair(LENS))
+	var saved: Dictionary = _read_saved_file()
+	assert_eq(saved["damaged_parts"], [])
+	assert_eq(int(saved["coins"]), 100 - LENS.coin_cost)

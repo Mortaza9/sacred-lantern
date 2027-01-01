@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ShipType" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ship_type.gd" id="1_ship_type"]
+[ext_resource type="Resource" path="res://data/ships/looks/lost_rowboat_look.tres" id="2_look"]
+
+[resource]
+script = ExtResource("1_ship_type")
+id = "lost_rowboat"
+name_key = "SHIP_LOST_ROWBOAT"
+first_day = 3
+speed = 32.0
+size = 0
+length_px = 56.0
+width_px = 24.0
+reward = 0
+danger_rate_multiplier = 1.0
+turn_rate = 1.0
+look = ExtResource("2_look")
+pays_safe_bonus = false
+driftwood_reward = 5

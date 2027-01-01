@@ -9,6 +9,6 @@ name_key = "UPGRADE_BRIGHTER_FLAME"
 description_key = "UPGRADE_BRIGHTER_FLAME_DESC"
 sort_order = 20
 max_level = 3
-coin_costs = Array[int]([80, 200, 450])
+coin_costs = Array[int]([60, 150, 340])
 stat = "beam_range_ratio"
 value_per_level = 0.1

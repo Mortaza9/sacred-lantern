@@ -7,6 +7,11 @@ const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
 const NIGHT: NightSchedule = preload("res://tests/fixtures/night_hazards.tres")
 const FISHING_BOAT: ShipType = preload("res://tests/fixtures/fishing_boat.tres")
 const RAIN: Weather = preload("res://tests/fixtures/weather_rain.tres")
+const STORM: Weather = preload("res://tests/fixtures/weather_storm.tres")
+const SHIP_SCENE: PackedScene = preload("res://scenes/night/ship.tscn")
+## Seeds the storm tests sail ships through: fewer, as sailing takes longer.
+const STORM_SEEDS: Array[int] = [1, 2, 3, 4]
+const SAIL_DELTA: float = 1.0 / 30.0
 ## Seeds the layout tests run over.
 const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const EPSILON: float = 0.01
@@ -526,3 +531,56 @@ func test_unlit_fill_time_counts_from_the_ship_appearing() -> void:
 	var route: HazardGenerator.SampledRoute = HazardGenerator.sample_routes(schedule, BALANCE)[0]
 	assert_almost_eq(route.spawn_s, BALANCE.first_ship_delay_s, EPSILON)
 	assert_eq(route.points.size(), 101)
+
+
+# --- Storm sway ---
+
+
+func test_a_storm_lays_out_the_same_islands_as_a_calm_night() -> void:
+	var stormy: Balance = WeatherRules.apply(BALANCE, STORM)
+	for layout_seed: int in STORM_SEEDS:
+		var calm: HazardLayout = HazardGenerator.generate(NIGHT, BALANCE, layout_seed)
+		var storm: HazardLayout = HazardGenerator.generate(NIGHT, stormy, layout_seed)
+		assert_eq(_signature(storm), _signature(calm), "seed %d" % layout_seed)
+
+
+## Sails every ship of the fixture night unlit, swaying as in a storm, through a layout.
+## Returns the smallest gap any hull spine kept from a rock edge, as a share of half its
+## width, and fails if a ship did not wreck before the night ended.
+func _sail_swaying(obstacles: Array[RockData], b: Balance, layout_seed: int) -> float:
+	var tightest: float = INF
+	for index: int in NIGHT.ships.size():
+		var spawn: ShipSpawn = NIGHT.ships[index]
+		var path: Path2D = Path2D.new()
+		path.curve = spawn.route
+		add_child_autofree(path)
+		var ship: Ship = SHIP_SCENE.instantiate()
+		path.add_child(ship)
+		ship.setup(spawn.ship_type, b, null, ShipRules.sway_phase(index))
+		ship.set_physics_process(false)
+		var body: Node2D = ship.get_node("Body")
+		var half_width: float = spawn.ship_type.width_px * b.ship_size_scale * 0.5
+		var spine: float = (spawn.ship_type.length_px * b.ship_size_scale - half_width * 2.0) * 0.5
+		var time_s: float = b.first_ship_delay_s + spawn.delay_after_first_s
+		while not ship.is_wrecked() and not ship.is_queued_for_deletion():
+			ship.step_night(SAIL_DELTA, false, obstacles)
+			ship._physics_process(SAIL_DELTA)
+			time_s += SAIL_DELTA
+			var centre: Vector2 = ship.transform * body.position
+			var along: Vector2 = ship.transform.x.normalized() * spine
+			for point: Vector2 in [centre - along, centre, centre + along]:
+				for obstacle: RockData in obstacles:
+					var gap: float = point.distance_to(obstacle.position) - obstacle.radius
+					tightest = minf(tightest, gap / half_width)
+		assert_true(ship.is_wrecked(), "seed %d ship %d wrecks" % [layout_seed, index])
+		assert_lt(time_s, b.night_duration_s, "seed %d ship %d in time" % [layout_seed, index])
+	return tightest
+
+
+func test_a_swaying_unlit_ship_keeps_its_hull_clear_and_still_wrecks() -> void:
+	var stormy: Balance = WeatherRules.apply(BALANCE, STORM)
+	for layout_seed: int in STORM_SEEDS:
+		var obstacles: Array[RockData] = (
+			HazardGenerator.generate(NIGHT, stormy, layout_seed).obstacles()
+		)
+		assert_gt(_sail_swaying(obstacles, stormy, layout_seed), 1.0, "seed %d" % layout_seed)

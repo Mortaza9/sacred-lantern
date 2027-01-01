@@ -1,6 +1,6 @@
 class_name EconomyRules
 extends RefCounted
-## Pure economy maths: oil prices, the dawn ration and upgrade costs.
+## Pure economy maths: oil prices, the dawn ration, upgrade costs and the dawn driftwood.
 
 
 ## Coins for this much oil, rounded up so a sliver is never free.
@@ -24,7 +24,32 @@ static func dawn_oil(oil: float, tank: float, b: Balance) -> float:
 
 
 ## Coins for the next level of an upgrade at this level, or -1 when it is at its top level.
-static func upgrade_cost(u: Upgrade, level: int) -> int:
+## discount is the share a sale takes off, from 0 to 1, rounded to whole coins.
+static func upgrade_cost(u: Upgrade, level: int, discount: float = 0.0) -> int:
 	if level >= u.max_level or level < 0 or level >= u.coin_costs.size():
 		return -1
-	return u.coin_costs[level]
+	if discount <= 0.0:
+		return u.coin_costs[level]
+	return maxi(roundi(u.coin_costs[level] * (1.0 - minf(discount, 1.0))), 0)
+
+
+## Driftwood for the next level of an upgrade at this level: 0 when that level needs none,
+## -1 when it is at its top level.
+static func upgrade_driftwood_cost(u: Upgrade, level: int) -> int:
+	if level >= u.max_level or level < 0:
+		return -1
+	if level >= u.driftwood_costs.size():
+		return 0
+	return maxi(u.driftwood_costs[level], 0)
+
+
+## Driftwood washed up by dawn: some from each wreck, and a roll in the weather's
+## driftwood_found range (none for weathers without one). The same seed gives the same roll.
+static func dawn_driftwood(wrecked: int, w: Weather, rng_seed: int, b: Balance) -> int:
+	var wood: int = maxi(wrecked, 0) * b.driftwood_per_wreck
+	if w == null or w.driftwood_found.y <= 0:
+		return wood
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	var low: int = maxi(w.driftwood_found.x, 0)
+	return wood + rng.randi_range(low, maxi(w.driftwood_found.y, low))

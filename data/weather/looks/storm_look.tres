@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeatherLook" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather_look.gd" id="1_look"]
+[ext_resource type="AudioStream" path="res://audio/storm_loop.wav" id="2_storm"]
+[ext_resource type="AudioStream" path="res://audio/thunder.wav" id="3_thunder"]
+
+[resource]
+script = ExtResource("1_look")
+cloud_cover = 1.0
+star_scale = 0.0
+moon_alpha = 0.12
+cloud_color = Color(0.16, 0.17, 0.25, 1)
+ambient_energy_scale = 0.75
+moon_energy_scale = 0.45
+rain_amount = 0.85
+rain_color = Color(0.75, 0.82, 0.95, 0.38)
+rain_speed = 2.2
+rain_slant_deg = 22.0
+rain_streak_length = 0.06
+swell_scale = 1.6
+lightning_interval_s = Vector2(7, 14)
+lightning_energy = 1.2
+lightning_sky_amount = 0.4
+lightning_color = Color(0.8, 0.85, 1, 1)
+lightning_rise_s = 0.15
+lightning_fade_s = 1.4
+ambience = ExtResource("2_storm")
+thunder = ExtResource("3_thunder")
