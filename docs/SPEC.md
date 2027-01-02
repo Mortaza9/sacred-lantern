@@ -14,7 +14,9 @@ All numbers are starting values: tune them in `data/balance.tres`, not in code.
 ## Night shift (90 seconds)
 
 1. Night starts; lamp lit; first ship after 5 s.
-2. 4 to 8 ships per night (by day number) follow fixed routes from screen edges.
+2. 4 to 8 ships per night (by day number) follow hand-written routes from screen edges.
+   Each day range has a few nights to pick from, and a night may be played mirrored left to
+   right (mirror chance 50%).
 3. A short tap on the lamp switches it on or off (generous tap area). Any other tap or drag
    aims the beam. Lifting the finger leaves the beam in place.
 4. A ship is saved as soon as it leaves the screen. The night ends after 90 s or when the last ship
@@ -25,7 +27,7 @@ All numbers are starting values: tune them in `data/balance.tres`, not in code.
 
 - The lighthouse is centred horizontally, about 65% of the way down the screen. The beam turns 360 deg.
 - Each night has a few small islands, each ringed by small rocks. How many there are and where
-  they sit changes every night; every route passes one.
+  they sit changes every night; every route passes one, except ships that do not fear rocks.
 - In the dark, ships show their own lanterns, and islands and their rocks show as faint shapes.
   The beam reveals them all. Fog is the exception: islands and rocks stay hidden until lit.
 
@@ -58,7 +60,9 @@ A ship is lit if any part of it touches the cone. Islands and rocks cast no shad
 - Oil carries over from night to night. Each dawn a supply boat brings 50 units free, up to
   the tank size, so a keeper can always light the lamp; more is bought in the shop.
 - Running out turns the lamp off for the rest of the night.
-- Target: most nights end with 10 to 30% of the tank left.
+- Target: a keeper who leaves the lamp on while ships are in view ends most nights with 10 to 30% of
+  the tank left. An attentive keeper who switches off between ships keeps more, so oil stays a
+  light decision: no ship is lost for want of oil unless the lamp is wasted.
 - The gauge starts warning at 10% of the tank.
 - Switching the lamp off is a real but light decision. With 75 units, a full night needs at least
   15 s dark, and hitting the target means about 22 to 38 s dark.
@@ -74,7 +78,7 @@ A ship is lit if any part of it touches the cone. Islands and rocks cast no shad
 
 ## Day phase (no timer)
 
-Activities: Shop, Repairs, Mailbox, Island view. Big "Light the lamp" button starts the night.
+Activities: Shop, Repairs, Mailbox; the island itself shows its growth stage, decorations and the cat. Big "Light the lamp" button starts the night.
 
 ### Resources
 
@@ -82,37 +86,49 @@ Activities: Shop, Repairs, Mailbox, Island view. Big "Light the lamp" button sta
 | --- | --- | --- |
 | Coins | Ships passing safely | Oil, upgrades, decorations |
 | Oil | Free daily ration of 50 units (up to the tank), then bought: 10 coins per 10 units | Burned at night |
-| Driftwood | After storms and wrecks | Repairs, some upgrades |
+| Driftwood | 3 per wreck and 8-12 after a storm, washed up by dawn; 5 for guiding a lost rowboat home | Repairs, some upgrades |
 
 ### Upgrades (8 upgrades, 16 levels)
 
 | Upgrade | Levels | Effect per level | Cost (coins) |
 | --- | --- | --- | --- |
-| Wider lens | 3 | Cone +7 deg | 80 / 200 / 450 |
-| Brighter flame | 3 | Range +10% | 80 / 200 / 450 |
-| Smooth gears | 2 | Rotation +45 deg/s | 120 / 300 |
-| Larger oil tank | 3 | Tank +15 units | 100 / 250 / 500 |
-| Efficient wick | 2 | Oil use -20% | 150 / 400 |
-| Fog horn | 1 | Tap: slow all ships 5 s, once per night | 350 |
-| Rowboat | 1 | Rescued crews give half reward | 300 + 10 driftwood |
-| Storm shutters | 1 | Halves storm damage | 250 + 15 driftwood |
+| Wider lens | 3 | Cone +7 deg | 60 / 150 / 340 |
+| Brighter flame | 3 | Range +10% | 60 / 150 / 340 |
+| Smooth gears | 2 | Rotation +45 deg/s | 90 / 225 |
+| Larger oil tank | 3 | Tank +15 units | 75 / 190 / 375 |
+| Efficient wick | 2 | Oil use -20% | 115 / 300 |
+| Fog horn | 1 | Tap: slow all ships 5 s, once per night | 265 |
+| Rowboat | 1 | Rescued crews give half reward | 225 + 10 driftwood |
+| Storm shutters | 1 | Halves storm damage | 190 + 15 driftwood |
 
-Repairs: a damaged lens shortens the beam by 15% until fixed.
+Fog horn (starting values): for 5 s every ship sails at 50% speed and danger near rocks rises
+at 50% of its rate (it still falls as fast in the beam). Its button sits at the bottom right.
+Rowboat: a wrecked ship's rescued crew pays 50% of its base reward (no bonus); it still counts
+as a wreck.
+
+Repairs: storms damage 1-2 different parts of the lighthouse, ready to fix the next day.
+A damaged lens shortens the beam by 15% and damaged gears slow its turning by 15%, until fixed
+(30 coins + 4 driftwood each). A part is either damaged or not: damage does not stack.
+Storm shutters block each damage half the time.
 
 Island stages by total ships saved: Bare rock (0), Keeper's home (50), Harbour light (150).
 
 ### Economy targets
 
-- Good night: 40-80 coins early, 120-200 by day 20.
-- Full upgrade set (~4,000 coins) reached around day 30-35 (~3 hours of play).
+- Night coins: a perfect night (every ship saved with the bonus, smugglers kept dark) pays 40 on
+  day 1 and 120-200 from day 14 on; a good keeper (about 85% of perfect) earns 40-80 on days 4-10.
+- Full upgrade set (3,150 coins) reached around day 30-35 (~3 hours of play).
 - The player can afford one meaningful purchase almost every day.
 
 **Early nights (solved in Milestone 2):** a perfect day-1 night pays 40 coins (4 fishing boats,
 each round(8 x 1.2) = 10). Hitting the oil target burns 52 to 68 units; the free dawn ration of
 50 covers most of it, so the night nets about +22 to +38 coins.
 
-**Still open:** with today's rewards the full upgrade set (~4,180 coins) comes around day 45,
-not day 30-35. Milestone 4 income (events, rowboat, later ships) should close the gap; retune then.
+**Closed in Milestone 4:** with the first upgrade costs (4,180 coins in all) a good keeper (85% of a
+perfect night) needed until about day 44 for the full set. Content alone could not close that
+(event amounts are spec numbers, and more cargo ships would end the calm), so every upgrade's coin
+cost was cut by a quarter (3,150 coins in all; driftwood costs unchanged). `tests/test_economy_curve.gd`
+models days 1 to 60 and checks it.
 
 ## Milestone 1 prototype
 
@@ -149,7 +165,7 @@ These rules apply to the prototype only. Its goal is to prove that aiming the be
 | Cargo ship | 4 | Slow | Large | 20 | Turns slowly; light it early |
 | Ferry | 11 | Medium | Medium | 15 | Comes in pairs |
 | Smuggler | 14 | Fast | Small | 25 if dark, -10 if lit | Lighting scares it off |
-| Ghost ship | 21 | Medium | Medium | Rare decoration | 1 in 10 foggy nights; visible only in the beam |
+| Ghost ship | 21 | Medium | Medium | Rare decoration | 1 in 10 foggy nights from day 21; visible only in the beam; never in danger and not counted; seeing it (1 s in the beam) leaves a ghost lantern on the island |
 
 ### Weather
 
@@ -158,15 +174,28 @@ These rules apply to the prototype only. Its goal is to prove that aiming the be
 | Clear | Normal, stars | 50% |
 | Rain | Beam range -10% | 25% |
 | Fog | Beam range -30%; rocks hidden until lit | 15% |
-| Storm | Waves push ships off route; 1-2 repairs next day | 10% |
+| Storm | Waves sway ships off route (±40 px, calm near rocks); 1-2 repairs next day | 10% |
 
 Next night's weather is shown during the day. Day 4, the first day rain can come, is always
-rainy, so every keeper meets rain early.
+rainy, so every keeper meets rain early. Day 12, the day after fog can first come, is always
+foggy. Day 22, the day after storms can first come, is always stormy.
 
 ### Events (max one per day)
 
 Message in a bottle; seagull steals then returns a coin with a shell; lost rowboat to guide;
 supply boat sale (20% off one item); shooting star wish; stray cat arrives (unlocks pet, once).
+
+Starting values: from day 3, a 30% chance a day, at most one a day. The stray cat comes once
+and by day 10 at the latest.
+
+| Event | What it brings |
+| --- | --- |
+| Message in a bottle | +20 coins |
+| Seagull | +5 coins, and a shell decoration the first time |
+| Lost rowboat | An extra slow rowboat tonight, trailing a fishing boat's lane; guiding it home gives 5 driftwood and no coins. It counts as a ship saved or wrecked |
+| Supply boat sale | 20% off the coin price of one upgrade not yet maxed, today only, for one purchase (driftwood unchanged). No sale when every upgrade is maxed |
+| Shooting star | The oil tank filled for free |
+| Stray cat | The cat can be petted on the island (once) |
 
 ### Letters
 
@@ -175,7 +204,8 @@ who warms up, clues about the previous keeper (resolved around day 40). English 
 
 ## Screens
 
-Title; Night (oil gauge top left, coins top right, pause; nothing else); Night results;
+Title; Night (oil gauge top left, coins top right, pause, and the fog horn button once bought;
+nothing else); Night results;
 Island day hub (Shop, Repairs, Mailbox, Light the lamp); Settings (music, effects, haptics,
 language, colour-blind aid, reduced motion).
 

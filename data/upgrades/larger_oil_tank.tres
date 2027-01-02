@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "larger_oil_tank"
+name_key = "UPGRADE_LARGER_TANK"
+description_key = "UPGRADE_LARGER_TANK_DESC"
+sort_order = 40
+max_level = 3
+coin_costs = Array[int]([75, 190, 375])
+stat = "tank_size"
+value_per_level = 15.0

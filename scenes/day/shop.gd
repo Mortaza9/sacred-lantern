@@ -31,6 +31,7 @@ func _ready() -> void:
 		row.buy_pressed.connect(_on_buy_upgrade)
 	GameState.coins_changed.connect(_refresh.unbind(1))
 	GameState.oil_changed.connect(_refresh.unbind(1))
+	GameState.driftwood_changed.connect(_refresh.unbind(1))
 	GameState.purchase_made.connect(_refresh)
 	GameState.purchase_made.connect(_on_purchase_made)
 	_refresh()
@@ -97,8 +98,10 @@ func _refresh() -> void:
 	_fill_tank.disabled = full or fill_cost > GameState.coins
 	for row: UpgradeRow in get_rows():
 		var level: int = GameState.get_upgrade_level(row.upgrade.id)
-		var cost: int = EconomyRules.upgrade_cost(row.upgrade, level)
-		row.show_state(level, cost, cost >= 0 and cost <= GameState.coins)
+		var cost: int = GameState.upgrade_price(row.upgrade)
+		var wood: int = EconomyRules.upgrade_driftwood_cost(row.upgrade, level)
+		var affordable: bool = GameState.can_buy_upgrade(row.upgrade)
+		row.show_state(level, cost, wood, affordable, GameState.sale_ratio(row.upgrade))
 
 
 func _on_buy_step_pressed() -> void:

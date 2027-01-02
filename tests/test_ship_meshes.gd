@@ -43,8 +43,11 @@ func test_nothing_stands_taller_than_the_leaving_rule_allows() -> void:
 			assert_lte(rise, BALANCE.ship_rise_margin_px, "%s %s" % [type.id, view_size])
 
 
+## So the keeper can find it in the dark. A ship drawn only in the beam needs none.
 func test_every_ship_shows_a_lantern() -> void:
 	for type: ShipType in _types():
+		if type.hidden_in_dark:
+			continue
 		var points: PackedVector3Array = ShipMeshBuilder.lantern_points(
 			type.look, type.length_px, type.width_px
 		)
@@ -60,3 +63,49 @@ func test_models_are_cheap_enough_for_a_phone_and_built_once() -> void:
 			vertices += mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX].size()
 		assert_lte(vertices, MAX_VERTICES, type.id)
 		assert_same(_mesh(type), mesh)
+
+
+func _vertex_count(mesh: ArrayMesh, surface: int) -> int:
+	return mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX].size()
+
+
+func test_a_ghostly_model_is_drawn_see_through_all_over() -> void:
+	for type: ShipType in _types():
+		var mesh: ArrayMesh = _mesh(type)
+		for i: int in mesh.get_surface_count():
+			var ghost: bool = mesh.surface_get_material(i) == NightMaterials.ghost()
+			assert_eq(ghost, type.look.ghostly, "%s surface %d" % [type.id, i])
+
+
+func test_sails_cabins_and_decks_change_the_model() -> void:
+	var plain: ShipLook = ShipLook.new()
+	var base: ArrayMesh = ShipMeshBuilder.build(plain, 100.0, 40.0)
+	var open_boat: ShipLook = ShipLook.new()
+	open_boat.cabin = ShipLook.Cabin.NONE
+	var open_mesh: ArrayMesh = ShipMeshBuilder.build(open_boat, 100.0, 40.0)
+	assert_lt(_vertex_count(open_mesh, 0), _vertex_count(base, 0), "No cabin, less to paint")
+	assert_lt(_vertex_count(open_mesh, 1), _vertex_count(base, 1), "No cabin, no windows")
+	var two_decks: ShipLook = ShipLook.new()
+	two_decks.upper_deck = true
+	var decks_mesh: ArrayMesh = ShipMeshBuilder.build(two_decks, 100.0, 40.0)
+	assert_gt(_vertex_count(decks_mesh, 1), _vertex_count(base, 1) * 2, "Rows of windows")
+	var rigged: ShipLook = ShipLook.new()
+	rigged.mast_along = PackedFloat32Array([0.0])
+	var bare: int = _vertex_count(ShipMeshBuilder.build(rigged, 100.0, 40.0), 0)
+	rigged.sail_count = 2
+	assert_gt(_vertex_count(ShipMeshBuilder.build(rigged, 100.0, 40.0), 0), bare, "Square sails")
+	rigged.has_boom = true
+	assert_gt(_vertex_count(ShipMeshBuilder.build(rigged, 100.0, 40.0), 0), bare, "Fore and aft")
+
+
+## The smuggler's single lantern is dimmer than a plain one, so it shows but does not shout.
+func test_a_tinted_lantern_glows_dimmer() -> void:
+	var dim: ShipLook = ShipLook.new()
+	dim.lantern_color = Color(0.5, 0.5, 0.5, 0.5)
+	var colors: PackedColorArray = ShipMeshBuilder.build(dim, 100.0, 40.0).surface_get_arrays(1)[
+		Mesh.ARRAY_COLOR
+	]
+	var plain: PackedColorArray = (
+		ShipMeshBuilder.build(ShipLook.new(), 100.0, 40.0).surface_get_arrays(1)[Mesh.ARRAY_COLOR]
+	)
+	assert_lt(colors[colors.size() - 1].v, plain[plain.size() - 1].v)

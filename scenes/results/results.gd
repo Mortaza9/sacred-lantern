@@ -11,8 +11,12 @@ signal continue_chosen
 @onready var _title: Label = $Root/Center/Card/Lines/Title
 @onready var _saved: Label = $Root/Center/Card/Lines/Saved
 @onready var _wrecked: Label = $Root/Center/Card/Lines/Wrecked
+@onready var _rescued: Label = $Root/Center/Card/Lines/Rescued
 @onready var _coins: Label = $Root/Center/Card/Lines/Coins
 @onready var _oil: Label = $Root/Center/Card/Lines/Oil
+@onready var _driftwood: Label = $Root/Center/Card/Lines/Driftwood
+@onready var _damage: Label = $Root/Center/Card/Lines/Damage
+@onready var _ghost: Label = $Root/Center/Card/Lines/Ghost
 @onready var _continue: Button = $Root/Center/Card/Lines/Continue
 
 
@@ -32,10 +36,26 @@ func _ready() -> void:
 func _show_result(result: NightResult) -> void:
 	_saved.text = tr("RESULTS_SAVED") % result.saved
 	_wrecked.text = tr("RESULTS_WRECKED") % result.wrecked
+	_rescued.text = tr("RESULTS_RESCUED") % result.rescued_coins
+	_rescued.visible = result.rescued_coins > 0
 	_coins.text = tr("RESULTS_COINS") % result.coins
 	_oil.text = tr("RESULTS_OIL_LEFT") % roundi(result.oil_left_ratio * 100.0)
+	_driftwood.text = tr("RESULTS_DRIFTWOOD") % result.driftwood
+	_driftwood.visible = result.driftwood > 0
+	_damage.text = _damage_text(result.damaged)
+	_damage.visible = not result.damaged.is_empty()
+	_ghost.text = tr("RESULTS_GHOST")
+	_ghost.visible = result.sighted_visitor != null
 	if result.coins > 0:
 		AudioManager.play_coin()
+
+
+## One line for each part the storm damaged, by its name.
+func _damage_text(damaged: Array[String]) -> String:
+	var lines: PackedStringArray = []
+	for part: RepairPart in RepairRules.damaged_parts(GameState.repair_parts, damaged):
+		lines.append(tr("RESULTS_DAMAGE") % tr(part.name_key))
+	return "\n".join(lines)
 
 
 func _accept_input() -> void:

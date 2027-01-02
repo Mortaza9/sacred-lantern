@@ -8,6 +8,7 @@ const CONE_SEGMENTS: int = 12
 
 var _balance: Balance
 var _target_angle: float = 0.0
+var _range_px: float = 0.0
 var _view: BeamView
 
 @onready var _cone: Area2D = $Cone
@@ -31,6 +32,7 @@ func setup(b: Balance, projection: SeaProjection = null) -> void:
 	_target_angle = deg_to_rad(b.beam_start_angle_deg)
 	rotation = _target_angle
 	var range_px: float = b.beam_range_ratio * NightRules.base_size().y
+	_range_px = range_px
 	_cone_shape.polygon = NightRules.cone_polygon(b.beam_angle_deg, range_px, CONE_SEGMENTS)
 	if projection != null:
 		if _view == null:
@@ -53,3 +55,13 @@ func set_light_on(is_on: bool) -> void:
 ## True when any part of the area touches the cone, whether or not the light is on.
 func is_area_lit(area: Area2D) -> bool:
 	return _cone.overlaps_area(area)
+
+
+## True when any part of the circle, in the play world, touches the cone, whether or not the
+## light is on. The same cone as is_area_lit, worked out without physics.
+func is_circle_lit(centre: Vector2, radius: float) -> bool:
+	if _balance == null:
+		return false
+	return LightRules.is_circle_in_cone(
+		centre, radius, global_position, global_rotation, _balance.beam_angle_deg, _range_px
+	)

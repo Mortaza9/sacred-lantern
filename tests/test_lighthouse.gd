@@ -97,3 +97,31 @@ func test_only_areas_in_the_cone_are_lit_and_only_with_the_lamp_on() -> void:
 	assert_false(_lighthouse.is_area_lit(behind))
 	_lighthouse.set_lamp_on(false)
 	assert_false(_lighthouse.is_area_lit(ahead))
+
+
+func test_circles_in_the_cone_are_lit_and_only_with_the_lamp_on() -> void:
+	var start: float = deg_to_rad(GameState.balance.beam_start_angle_deg)
+	var ahead: Vector2 = Vector2.from_angle(start) * SHIP_DISTANCE_PX
+	assert_true(_lighthouse.is_circle_lit(ahead, SHIP_RADIUS_PX))
+	assert_false(_lighthouse.is_circle_lit(-ahead, SHIP_RADIUS_PX), "Behind the lamp")
+	_lighthouse.set_lamp_on(false)
+	assert_false(_lighthouse.is_circle_lit(ahead, SHIP_RADIUS_PX), "Nothing is lit with it off")
+
+
+func test_circles_are_lit_by_the_same_cone_as_ships() -> void:
+	var b: Balance = GameState.balance
+	var range_px: float = b.beam_range_ratio * NightRules.base_size().y
+	var start: float = deg_to_rad(b.beam_start_angle_deg)
+	var just_in: Vector2 = Vector2.from_angle(start) * (range_px + SHIP_RADIUS_PX - 2.0)
+	var just_out: Vector2 = Vector2.from_angle(start) * (range_px + SHIP_RADIUS_PX + 2.0)
+	assert_true(_lighthouse.is_circle_lit(just_in, SHIP_RADIUS_PX))
+	assert_false(_lighthouse.is_circle_lit(just_out, SHIP_RADIUS_PX))
+	var side: float = start + deg_to_rad(b.beam_angle_deg) * 0.5
+	var on_edge: Vector2 = Vector2.from_angle(side) * SHIP_DISTANCE_PX
+	var outward: Vector2 = Vector2.from_angle(side + PI * 0.5)
+	assert_true(
+		_lighthouse.is_circle_lit(on_edge + outward * (SHIP_RADIUS_PX - 2.0), SHIP_RADIUS_PX)
+	)
+	assert_false(
+		_lighthouse.is_circle_lit(on_edge + outward * (SHIP_RADIUS_PX + 2.0), SHIP_RADIUS_PX)
+	)

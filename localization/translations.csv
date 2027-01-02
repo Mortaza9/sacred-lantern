@@ -7,11 +7,15 @@ UI_REPAIRS,Repairs,Réparations
 UI_MAILBOX,Mailbox,Courrier
 SHIP_FISHING,Fishing boat,Bateau de pêche
 SHIP_CARGO,Cargo ship,Cargo
+SHIP_FERRY,Ferry,Ferry
+SHIP_SMUGGLER,Smuggler,Contrebandier
+SHIP_GHOST,Ghost ship,Vaisseau fantôme
 NIGHT_DAY1,First night,Première nuit
 NIGHT_HARDER,Busy night,Nuit chargée
 RESULTS_TITLE,Dawn,L'aube
 RESULTS_SAVED,Ships saved: %d,Navires sauvés : %d
 RESULTS_WRECKED,Ships wrecked: %d,Navires échoués : %d
+RESULTS_RESCUED,Crews rescued: +%d coins,Équipages secourus : +%d pièces
 RESULTS_COINS,Coins: %d,Pièces : %d
 RESULTS_OIL_LEFT,Oil left: %d%%,Huile restante : %d %%
 UI_NEW_GAME,New game,Nouvelle partie
@@ -37,11 +41,44 @@ UPGRADE_BRIGHTER_FLAME,Brighter flame,Flamme plus vive
 UPGRADE_BRIGHTER_FLAME_DESC,The beam reaches 10% farther.,Le faisceau porte 10 % plus loin.
 UPGRADE_SMOOTH_GEARS,Smooth gears,Engrenages huilés
 UPGRADE_SMOOTH_GEARS_DESC,The beam turns 45°/s faster.,Le faisceau tourne 45°/s plus vite.
+UPGRADE_LARGER_TANK,Larger oil tank,Réservoir plus grand
+UPGRADE_LARGER_TANK_DESC,The tank holds 15 more oil.,Le réservoir contient 15 d'huile de plus.
+UPGRADE_EFFICIENT_WICK,Efficient wick,Mèche économe
+UPGRADE_EFFICIENT_WICK_DESC,The lit lamp burns 20% less oil.,La lampe allumée brûle 20 % d'huile en moins.
+UPGRADE_FOG_HORN,Fog horn,Corne de brume
+UPGRADE_FOG_HORN_DESC,"Once a night, sound it to slow every ship for 5 s.","Une fois par nuit, sonnez-la pour ralentir tous les navires pendant 5 s."
+UPGRADE_ROWBOAT,Rowboat,Canot de sauvetage
+UPGRADE_ROWBOAT_DESC,Rescued crews pay half their ship's reward.,Les équipages secourus paient la moitié de la récompense de leur navire.
+UPGRADE_STORM_SHUTTERS,Storm shutters,Volets de tempête
+UPGRADE_STORM_SHUTTERS_DESC,Storms do half the damage.,Les tempêtes font moitié moins de dégâts.
+SHOP_BUY_WITH_WOOD,Buy · %d + %d wood,Acheter · %d + %d bois
+DAY_DRIFTWOOD,Driftwood,Bois flotté
+REPAIRS_TITLE,Repairs,Réparations
+REPAIRS_NONE,Nothing to fix. The lighthouse is in good shape.,Rien à réparer. Le phare est en bon état.
+REPAIR_LENS,Cracked lens,Lentille fêlée
+REPAIR_LENS_DESC,The beam reaches 15% less far until it is fixed.,Le faisceau porte 15 % moins loin jusqu'à la réparation.
+REPAIR_GEARS,Bent gears,Engrenages tordus
+REPAIR_GEARS_DESC,The beam turns 15% slower until they are fixed.,Le faisceau tourne 15 % moins vite jusqu'à la réparation.
+REPAIR_FIX,Fix · %d + %d wood,Réparer · %d + %d bois
+UI_REPAIRS_COUNT,Repairs (%d),Réparations (%d)
+RESULTS_DRIFTWOOD,Driftwood: %d,Bois flotté : %d
+RESULTS_DAMAGE,Storm damage: %s,Dégâts de la tempête : %s
 NIGHT_BUSY,Crowded waters,Eaux encombrées
 NIGHT_CROWDED,Harbour rush,Ruée vers le port
+NIGHT_QUIET_COVES,Quiet coves,Criques paisibles
+NIGHT_CARGO_RUN,Cargo run,Tournée des cargos
+NIGHT_REEF_LANES,Reef lanes,Chenaux des récifs
+NIGHT_FERRY_CROSSING,Ferry crossing,Traversée des ferries
+NIGHT_SMUGGLERS_COVE,Smugglers' cove,Crique des contrebandiers
+NIGHT_LANTERN_ROW,Lantern row,Allée des lanternes
+NIGHT_MOONLESS,Moonless tide,Marée sans lune
+NIGHT_NARROWS,The narrows,Les passes
+NIGHT_LAST_WATCH,Last watch,Dernier quart
 DAY_FORECAST,Tonight: %s,Cette nuit : %s
 WEATHER_CLEAR,Clear,Ciel clair
 WEATHER_RAIN,Rain,Pluie
+WEATHER_FOG,Fog,Brouillard
+WEATHER_STORM,Storm,Tempête
 UI_BACK,Back,Retour
 UI_MAILBOX_NEW,Mailbox (%d),Courrier (%d)
 MAIL_EMPTY,No letters yet. Sailors write to the keeper who keeps them safe.,Pas encore de lettres. Les marins écrivent au gardien qui veille sur eux.
@@ -123,3 +160,29 @@ Il y a un pain pour vous sur le bateau de ravitaillement. Marit dit qu'aucun gar
 Ansel"
 UI_ON,On,Activée
 UI_OFF,Off,Désactivée
+HUD_FOG_HORN,Sound the fog horn,Sonner la corne de brume
+RESULTS_GHOST,A ghost ship passed in the fog…,Un vaisseau fantôme est passé dans le brouillard…
+UI_OK,OK,D'accord
+SHIP_LOST_ROWBOAT,Lost rowboat,Barque égarée
+SHOP_SALE,Sale · %d%% off today,Promo · -%d %% aujourd'hui
+EVENT_BOTTLE_TITLE,Message in a bottle,Un message dans une bouteille
+EVENT_BOTTLE_BODY,A bottle washed up on the shore. Inside: a few coins and a child's drawing of the lighthouse.,Une bouteille s'est échouée sur la grève. Dedans : quelques pièces et le dessin d'un enfant qui représente le phare.
+EVENT_SEAGULL_TITLE,A cheeky seagull,Une mouette effrontée
+EVENT_SEAGULL_BODY,"A seagull stole a coin from the windowsill, then came back with a few more and a pretty shell.","Une mouette a chipé une pièce sur le rebord de la fenêtre, puis elle est revenue avec quelques autres et un joli coquillage."
+EVENT_LOST_ROWBOAT_TITLE,A lost rowboat,Une barque égarée
+EVENT_LOST_ROWBOAT_BODY,A little rowboat has lost its way. Watch for its lantern tonight and light it safely home.,Une petite barque s'est égarée. Guettez sa lanterne cette nuit et éclairez-la jusqu'à bon port.
+EVENT_SUPPLY_SALE_TITLE,Supply boat sale,Promo du bateau de ravitaillement
+EVENT_SUPPLY_SALE_BODY,The supply boat brought a bargain: one upgrade costs less in the shop today.,Le bateau de ravitaillement apporte une bonne affaire : une amélioration coûte moins cher à la boutique aujourd'hui.
+EVENT_SHOOTING_STAR_TITLE,A shooting star,Une étoile filante
+EVENT_SHOOTING_STAR_BODY,"A star fell over the sea last night. You made a wish, and by morning the oil tank was full.","Une étoile a filé au-dessus de la mer cette nuit. Vous avez fait un vœu, et au matin le réservoir d'huile était plein."
+EVENT_STRAY_CAT_TITLE,A stray cat,Un chat errant
+EVENT_STRAY_CAT_BODY,A little cat has come to stay on the island. It seems to like the warm lamp room.,Un petit chat est venu s'installer sur l'île. Il semble aimer la chaleur de la salle de la lampe.
+ISLAND_STAGE_BARE_ROCK,Bare rock,Rocher nu
+ISLAND_STAGE_KEEPERS_HOME,Keeper's home,Maison du gardien
+ISLAND_STAGE_HARBOUR_LIGHT,Harbour light,Feu du port
+DAY_ISLAND_NEXT,%d more ships to %s,Encore %d navires avant : %s
+DAY_ISLAND_NEXT_ONE,1 more ship to %s,Encore 1 navire avant : %s
+DAY_ISLAND_GREW,Your island grew: %s!,Votre île a grandi : %s !
+DECORATION_GHOST_LANTERN,Ghost lantern,Lanterne fantôme
+DECORATION_SHELL,Shell,Coquillage
+CAT_PET,Pet the cat,Caresser le chat

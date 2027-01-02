@@ -203,6 +203,16 @@ func test_safe_exit_chimes_and_vibrates_once() -> void:
 	assert_eq(_vibrations, [BALANCE.vibrate_safe_ms] as Array[int])
 
 
+## A smuggler scared off by the beam takes coins as it leaves: no chime for that.
+func test_a_ship_that_leaves_owing_coins_neither_chimes_nor_vibrates() -> void:
+	var night: Node2D = _add_night([_spawn(CLEAR_START, ENDLESS_PX)])
+	_run_night(night, BALANCE.first_ship_delay_s + 1.0)
+	night._on_ship_passed_safely(_ships(night)[0], -10)
+	assert_eq(night.get_night_coins(), -10)
+	assert_does_not_have(_sounds, AudioManager.SAFE_CHIME_PATH)
+	assert_eq(_vibrations.size(), 0)
+
+
 func test_ship_already_counted_is_silent() -> void:
 	var night: Node2D = _add_night([_spawn(CLEAR_START, ENDLESS_PX)])
 	_run_night(night, BALANCE.first_ship_delay_s + 1.0)

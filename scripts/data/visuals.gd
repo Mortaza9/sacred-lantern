@@ -100,6 +100,19 @@ extends Resource
 @export var wreck_sink_px: float = 90.0
 @export var wreck_roll_deg: float = 28.0
 
+@export_group("Ghost ship")
+## The pale tint of ghostly models; its alpha is how solid they look when fully shown.
+@export var ghost_color: Color = Color(0.74, 0.92, 0.96, 0.62)
+## Seconds to fade fully in once lit, and out once the beam has left.
+@export var ghost_reveal_in_s: float = 0.6
+@export var ghost_reveal_out_s: float = 0.9
+
+@export_group("Fog")
+## Seconds a hidden island takes to show fully once the beam is on it, and to sink back into
+## the fog once the beam has left.
+@export var fog_reveal_in_s: float = 0.3
+@export var fog_reveal_out_s: float = 0.8
+
 @export_group("Danger ring")
 @export var ring_fill_color: Color = Color(1.0, 0.62, 0.45)
 @export var ring_track_color: Color = Color(1.0, 0.92, 0.8, 0.28)

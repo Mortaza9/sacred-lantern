@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ShipType" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ship_type.gd" id="1_ship_type"]
+[ext_resource type="Resource" path="res://data/ships/looks/ghost_ship_look.tres" id="2_look"]
+
+[resource]
+script = ExtResource("1_ship_type")
+id = "ghost_ship"
+name_key = "SHIP_GHOST"
+first_day = 21
+speed = 55.0
+size = 1
+length_px = 110.0
+width_px = 40.0
+reward = 0
+danger_rate_multiplier = 0.0
+turn_rate = 0.75
+look = ExtResource("2_look")
+is_visitor = true
+hidden_in_dark = true
+sighting_decoration = "ghost_lantern"

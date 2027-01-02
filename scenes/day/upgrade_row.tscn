@@ -1,6 +1,17 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/day/upgrade_row.gd" id="1_row"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sale"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.7, 0.28, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
 
 [node name="UpgradeRow" type="HBoxContainer"]
 theme_override_constants/separation = 32
@@ -28,8 +39,21 @@ layout_mode = 2
 modulate = Color(1, 1, 1, 0.75)
 theme_override_font_sizes/font_size = 40
 
+[node name="Sale" type="PanelContainer" parent="Texts"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sale")
+
+[node name="Text" type="Label" parent="Texts/Sale"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.07, 0.11, 0.2, 1)
+theme_override_font_sizes/font_size = 40
+
 [node name="Buy" type="Button" parent="." groups=["quiet_button"]]
-custom_minimum_size = Vector2(300, 160)
+custom_minimum_size = Vector2(340, 160)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 48
+autowrap_mode = 3

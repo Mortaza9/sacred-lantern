@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="60" viewBox="0 0 64 60">
+  <!-- Cut-out cat: the sitting body with its front paws. Shown at 64 x 60; the cat sits on
+       the middle of the bottom edge (32, 60), where it breathes from. -->
+  <ellipse cx="32" cy="57" rx="28" ry="3" fill="#2C2A3A" opacity="0.2"/>
+  <path d="M14 58 C6 50 6 30 16 16 C22 8 42 8 48 16 C58 30 58 50 50 58 Z" fill="#F0A35E"/>
+  <path d="M48 16 C58 30 58 50 50 58 L40 58 C48 46 48 28 40 12 C44 13 46 14 48 16 Z" fill="#D98A48"/>
+  <path d="M24 14 C28 22 28 40 24 56 L40 56 C36 40 36 22 40 14 C34 11 30 11 24 14 Z" fill="#F8D2AC"/>
+  <g fill="none" stroke="#C4773A" stroke-width="3" stroke-linecap="round">
+    <path d="M12 32 C16 31 18 32 19 34"/>
+    <path d="M11 42 C15 41 17 42 18 44"/>
+    <path d="M52 32 C48 31 46 32 45 34"/>
+  </g>
+  <ellipse cx="25" cy="55" rx="7" ry="4.5" fill="#F8D2AC"/>
+  <ellipse cx="39" cy="55" rx="7" ry="4.5" fill="#F8D2AC"/>
+  <path d="M22 56 V53 M26 56 V53 M36 56 V53 M40 56 V53" stroke="#D9A97E" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

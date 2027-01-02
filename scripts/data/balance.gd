@@ -29,6 +29,8 @@ extends Resource
 @export_group("Night")
 @export var night_duration_s: float = 90.0
 @export var first_ship_delay_s: float = 5.0
+## Chance that a day plays its night mirrored left to right (see NightVariants).
+@export var night_mirror_chance: float = 0.5
 
 @export_group("Beam")
 @export var beam_angle_deg: float = 30.0
@@ -69,6 +71,21 @@ extends Resource
 @export var wreck_splash_scale: float = 2.4
 ## Time the ring takes to spread and fade, from the moment the meter fills.
 @export var wreck_burst_duration_s: float = 0.5
+
+@export_group("Ship rules")
+## Seconds in the beam, added up, after which a ship that flees when lit runs.
+@export var flee_after_lit_s: float = 0.3
+## How much faster a fleeing ship sails.
+@export var flee_speed_ratio: float = 1.6
+## Seconds in the beam, added up, after which a visitor counts as sighted.
+@export var visitor_sighted_after_lit_s: float = 1.0
+## How far waves sway each ship across its route, either side, and the seconds of one full
+## sway. 0 is calm water: the weather sets them each night (WeatherRules.apply).
+@export var ship_sway_px: float = 0.0
+@export var ship_sway_period_s: float = 0.0
+## Rocks shelter the water: the sway grows from none at a ship's danger reach to all of it
+## this far beyond. Never less than ship_sway_px, so the waves never sway a ship into danger.
+@export var ship_sway_shelter_px: float = 80.0
 
 @export_group("Hazards")
 ## Each night's islands are placed at random beside the routes; see HazardGenerator.
@@ -117,11 +134,33 @@ extends Resource
 ## Light vibration when a ship exits safely.
 @export var vibrate_safe_ms: int = 30
 @export var vibrate_wreck_ms: int = 150
+## Light vibration when the fog horn sounds.
+@export var vibrate_horn_ms: int = 40
 ## Share of the tank at or under which the oil gauge starts to pulse.
 @export var oil_low_ratio: float = 0.1
 @export var oil_low_pulse_hz: float = 2.0
 ## How much the oil gauge grows on each pulse, as a fraction of its size.
 @export var oil_low_pulse_scale: float = 0.1
+
+@export_group("Upgrades")
+## Stats only upgrades raise: 0 means not bought. Floats, as every upgrade stat is.
+## Share of a wrecked ship's base reward the rowboat's rescued crew pays.
+@export var wreck_reward_ratio: float = 0.0
+## Times a night the fog horn can be sounded.
+@export var fog_horn_charges: float = 0.0
+## Chance that the storm shutters stop each piece of storm damage.
+@export var storm_damage_block_chance: float = 0.0
+
+@export_group("Fog horn")
+## How long one blast of the fog horn lasts.
+@export var fog_horn_duration_s: float = 5.0
+## Ships' speed while the horn sounds, as a share of their own.
+@export var fog_horn_speed_ratio: float = 0.5
+## How fast danger rises near rocks while the horn sounds, as a share of the usual rate.
+@export var fog_horn_danger_ratio: float = 0.5
+## Seconds ships take to slow down at the start of the horn and to speed up again before
+## its end, so they never jerk. Inside the horn's duration.
+@export var fog_horn_ease_s: float = 0.4
 
 @export_group("Results")
 ## Time the results card ignores "Continue", so a tap meant for the night cannot press it.
@@ -139,5 +178,15 @@ extends Resource
 @export var starting_coins: int = 0
 ## Units of oil one press of the shop's buy button adds.
 @export var oil_buy_step_units: float = 10.0
-@export var lens_damage_range_penalty: float = 0.15
+## Driftwood each wrecked ship leaves on the shore by dawn.
+@export var driftwood_per_wreck: int = 3
 @export var difficulty_cap_day: int = 25
+
+@export_group("Events")
+## First day a day's event can happen.
+@export var event_first_day: int = 3
+## Share of days from event_first_day on that bring an event, from 0 to 1. At most one a day.
+@export var event_chance_per_day: float = 0.3
+## A ship an event sends trails a lane of the night only where it keeps this far from every
+## ship on that lane (NightVariants.follow_lead). Ships starting and ending this close share a lane.
+@export var follow_lane_apart_px: float = 200.0

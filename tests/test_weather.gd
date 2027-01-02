@@ -4,6 +4,9 @@ extends GutTest
 
 const CLEAR: Weather = preload("res://tests/fixtures/weather_clear.tres")
 const RAIN: Weather = preload("res://tests/fixtures/weather_rain.tres")
+const FOG: Weather = preload("res://tests/fixtures/weather_fog.tres")
+const STORM: Weather = preload("res://tests/fixtures/weather_storm.tres")
+const FOG_GHOST: Weather = preload("res://tests/fixtures/weather_fog_ghost.tres")
 const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
 const NIGHT: NightSchedule = preload("res://tests/fixtures/night_hazards.tres")
 const CAP_DAY: int = 25
@@ -206,6 +209,131 @@ func test_rain_from_a_weaker_multiplier_stacks_twice() -> void:
 	assert_almost_eq(twice.beam_range_ratio, BALANCE.beam_range_ratio * 0.81, EPSILON)
 
 
+# --- Fog, with rain and clear ---
+
+
+func _all() -> Array[Weather]:
+	return [CLEAR, RAIN, FOG]
+
+
+## Share of nights on days from first to last that bring weather, leaving out the days some
+## weather is guaranteed.
+func _share_over_days(weather: Weather, first: int, last: int) -> float:
+	var hits: int = 0
+	var nights: int = 0
+	for day: int in range(first, last + 1):
+		if day in [RAIN.guaranteed_day, FOG.guaranteed_day]:
+			continue
+		for run_seed: int in RUN_SEEDS / 4:
+			nights += 1
+			if WeatherRules.pick(_all(), day, run_seed, CAP_DAY) == weather:
+				hits += 1
+	return float(hits) / nights
+
+
+func test_fog_never_comes_before_its_first_day() -> void:
+	for day: int in range(1, FOG.first_day):
+		for run_seed: int in 200:
+			assert_ne(WeatherRules.pick(_all(), day, run_seed, CAP_DAY), FOG, "day %d" % day)
+
+
+func test_fog_comes_about_as_often_as_its_chance_from_its_first_day() -> void:
+	var share: float = _share_over_days(FOG, FOG.first_day, FOG.first_day + 8)
+	assert_almost_eq(share, FOG.chance, CHANCE_TOLERANCE)
+
+
+func test_rain_keeps_its_chance_once_fog_is_unlocked() -> void:
+	var share: float = _share_over_days(RAIN, FOG.first_day, FOG.first_day + 8)
+	assert_almost_eq(share, RAIN.chance, CHANCE_TOLERANCE)
+
+
+func test_clear_takes_every_night_the_others_do_not() -> void:
+	var expected: float = 1.0 - FOG.chance - RAIN.chance
+	var share: float = _share_over_days(CLEAR, FOG.first_day, FOG.first_day + 8)
+	assert_almost_eq(share, expected, CHANCE_TOLERANCE)
+	for run_seed: int in 300:
+		assert_not_null(WeatherRules.pick(_all(), FOG.first_day + 3, run_seed, CAP_DAY))
+
+
+func test_the_guaranteed_fog_day_is_always_foggy_and_rains_day_still_rains() -> void:
+	for run_seed: int in 300:
+		assert_same(WeatherRules.pick(_all(), FOG.guaranteed_day, run_seed, CAP_DAY), FOG)
+		assert_same(WeatherRules.pick(_all(), RAIN.guaranteed_day, run_seed, CAP_DAY), RAIN)
+
+
+func test_apply_shortens_the_beam_in_fog() -> void:
+	var foggy: Balance = WeatherRules.apply(BALANCE, FOG)
+	assert_almost_eq(foggy.beam_range_ratio, BALANCE.beam_range_ratio * 0.7, EPSILON)
+
+
+# --- Storm, with fog, rain and clear ---
+
+
+func _with_storm() -> Array[Weather]:
+	return [CLEAR, RAIN, FOG, STORM]
+
+
+## Like _share_over_days, with the storm in the list too.
+func _stormy_share(weather: Weather, first: int, last: int) -> float:
+	var hits: int = 0
+	var nights: int = 0
+	for day: int in range(first, last + 1):
+		if day == STORM.guaranteed_day:
+			continue
+		for run_seed: int in RUN_SEEDS / 4:
+			nights += 1
+			if WeatherRules.pick(_with_storm(), day, run_seed, CAP_DAY) == weather:
+				hits += 1
+	return float(hits) / nights
+
+
+func test_storm_never_comes_before_its_first_day() -> void:
+	for day: int in range(1, STORM.first_day):
+		for run_seed: int in 100:
+			var picked: Weather = WeatherRules.pick(_with_storm(), day, run_seed, CAP_DAY)
+			assert_ne(picked, STORM, "day %d" % day)
+
+
+func test_storm_comes_about_one_night_in_ten_from_its_first_day() -> void:
+	var share: float = _stormy_share(STORM, STORM.first_day, STORM.first_day + 8)
+	assert_almost_eq(share, STORM.chance, CHANCE_TOLERANCE)
+
+
+func test_the_guaranteed_storm_day_is_always_stormy() -> void:
+	for run_seed: int in 300:
+		assert_same(
+			WeatherRules.pick(_with_storm(), STORM.guaranteed_day, run_seed, CAP_DAY), STORM
+		)
+		assert_same(WeatherRules.pick(_with_storm(), FOG.guaranteed_day, run_seed, CAP_DAY), FOG)
+
+
+func test_once_storms_come_clear_takes_half_the_nights_and_the_others_keep_theirs() -> void:
+	var first: int = STORM.first_day
+	assert_almost_eq(_stormy_share(CLEAR, first, first + 8), 0.5, CHANCE_TOLERANCE)
+	assert_almost_eq(_stormy_share(RAIN, first, first + 8), RAIN.chance, CHANCE_TOLERANCE)
+	assert_almost_eq(_stormy_share(FOG, first, first + 8), FOG.chance, CHANCE_TOLERANCE)
+
+
+func test_apply_gives_ships_the_storms_sway_and_keeps_the_beam() -> void:
+	var stormy: Balance = WeatherRules.apply(BALANCE, STORM)
+	assert_eq(stormy.ship_sway_px, STORM.sway_px)
+	assert_eq(stormy.ship_sway_period_s, STORM.sway_period_s)
+	assert_almost_eq(stormy.beam_range_ratio, BALANCE.beam_range_ratio, EPSILON)
+	assert_eq(BALANCE.ship_sway_px, 0.0, "the base tuning is left calm")
+
+
+func test_other_weathers_and_none_leave_the_water_calm() -> void:
+	for weather: Weather in [CLEAR, RAIN, FOG, null]:
+		assert_eq(WeatherRules.apply(BALANCE, weather).ship_sway_px, 0.0)
+	var calm_again: Balance = WeatherRules.apply(WeatherRules.apply(BALANCE, STORM), CLEAR)
+	assert_eq(calm_again.ship_sway_px, 0.0)
+
+
+func test_the_night_balance_sways_ships_on_a_stormy_night() -> void:
+	GameState.selected_weather = STORM
+	assert_eq(GameState.night_balance().ship_sway_px, STORM.sway_px)
+
+
 # --- In GameState ---
 
 
@@ -276,3 +404,41 @@ func test_the_weather_is_not_saved_and_loading_forgets_it() -> void:
 	assert_false(GameState.to_dict().has("selected_weather"))
 	GameState.from_dict({})
 	assert_null(GameState.selected_weather)
+
+
+func _visitor_share(w: Weather, day: int) -> float:
+	var visits: int = 0
+	for run_seed: int in RUN_SEEDS:
+		if WeatherRules.visitor_comes(w, day, run_seed):
+			visits += 1
+	return float(visits) / RUN_SEEDS
+
+
+func test_the_ghost_comes_on_about_one_in_ten_foggy_nights_from_its_first_day() -> void:
+	for day: int in [21, 30, 60]:
+		var share: float = _visitor_share(FOG_GHOST, day)
+		assert_almost_eq(share, FOG_GHOST.visitor_chance, CHANCE_TOLERANCE, "day %d" % day)
+
+
+func test_the_ghost_never_comes_before_its_first_day() -> void:
+	for day: int in range(1, FOG_GHOST.visitor_first_day):
+		assert_eq(_visitor_share(FOG_GHOST, day), 0.0, "day %d" % day)
+
+
+func test_no_visitor_comes_in_a_weather_without_one() -> void:
+	for w: Weather in [CLEAR, RAIN, FOG, STORM, null]:
+		for run_seed: int in 200:
+			assert_false(WeatherRules.visitor_comes(w, 30, run_seed))
+
+
+func test_a_visitor_with_no_chance_never_comes() -> void:
+	var never: Weather = FOG_GHOST.duplicate() as Weather
+	never.visitor_chance = 0.0
+	assert_eq(_visitor_share(never, 30), 0.0)
+
+
+func test_the_same_day_of_the_same_game_always_gives_the_same_visit() -> void:
+	for run_seed: int in 300:
+		for day: int in [21, 22, 35]:
+			var first: bool = WeatherRules.visitor_comes(FOG_GHOST, day, run_seed)
+			assert_eq(WeatherRules.visitor_comes(FOG_GHOST, day, run_seed), first)

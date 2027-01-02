@@ -93,6 +93,11 @@ horizontal_alignment = 1
 layout_mode = 2
 horizontal_alignment = 1
 
+[node name="Rescued" type="Label" parent="Root/Center/Card/Lines"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+
 [node name="Coins" type="Label" parent="Root/Center/Card/Lines"]
 layout_mode = 2
 horizontal_alignment = 1
@@ -100,6 +105,27 @@ horizontal_alignment = 1
 [node name="Oil" type="Label" parent="Root/Center/Card/Lines"]
 layout_mode = 2
 horizontal_alignment = 1
+
+[node name="Driftwood" type="Label" parent="Root/Center/Card/Lines"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Damage" type="Label" parent="Root/Center/Card/Lines"]
+visible = false
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Ghost" type="Label" parent="Root/Center/Card/Lines"]
+visible = false
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Continue" type="Button" parent="Root/Center/Card/Lines"]
 custom_minimum_size = Vector2(0, 168)

@@ -15,6 +15,8 @@ const WHOLE_NIGHT_S: float = 8.0
 var _unlocked: bool
 ## The game's own tuning, put back after each test. The night reads GameState.balance.
 var _shipped_balance: Balance
+## The game's own nights, put back after each test.
+var _shipped_nights: Array[NightSchedule] = []
 
 
 func before_all() -> void:
@@ -23,6 +25,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	_shipped_balance = GameState.balance
+	_shipped_nights.assign(GameState.nights)
 	GameState.balance = BALANCE
 	GameState.from_dict({})
 	GameState.last_night_result = null
@@ -30,6 +33,9 @@ func before_each() -> void:
 
 func after_each() -> void:
 	GameState.balance = _shipped_balance
+	GameState.nights.assign(_shipped_nights)
+	GameState.night_layout = null
+	GameState.selected_weather = null
 	GameState.full_game_unlocked = _unlocked
 	GameState.selected_night = null
 	GameState.last_night_result = null
@@ -183,3 +189,48 @@ func test_back_does_not_quit_while_a_night_or_its_results_are_up() -> void:
 	remove_child(night)
 	assert_true(get_tree().quit_on_go_back, "The day hub gets the usual behaviour back")
 	get_tree().quit_on_go_back = before
+
+
+## The same day of the same game always plays the same night, mirrored or not, also after a
+## save and load, as nothing about it is saved.
+func test_the_same_day_plays_the_same_variant_also_after_loading() -> void:
+	var night: NightSchedule = _schedule()
+	night.id = "test_night"
+	GameState.nights.assign([night])
+	var seen_mirrored: bool = false
+	var seen_plain: bool = false
+	for run_seed: int in 8:
+		GameState.run_seed = run_seed
+		for day: int in range(1, 9):
+			GameState.day = day
+			var tonight: NightSchedule = GameState.tonight()
+			var mirrored: bool = NightVariants.is_mirrored(day, run_seed, BALANCE)
+			var expected: String = "test_night~mirror" if mirrored else "test_night"
+			assert_eq(tonight.id, expected, "seed %d day %d" % [run_seed, day])
+			assert_same(GameState.tonight(), tonight, "asking again gives the same night")
+			var saved: String = JSON.stringify(GameState.to_save_dict())
+			GameState.from_dict(JSON.parse_string(saved))
+			assert_eq(GameState.tonight().id, expected, "seed %d day %d loaded" % [run_seed, day])
+			seen_mirrored = seen_mirrored or mirrored
+			seen_plain = seen_plain or not mirrored
+	assert_true(seen_mirrored and seen_plain, "both variants were tried")
+
+
+func test_a_night_that_cannot_mirror_is_always_played_as_written() -> void:
+	var night: NightSchedule = _schedule()
+	night.can_mirror = false
+	GameState.nights.assign([night])
+	for day: int in range(1, 21):
+		GameState.day = day
+		assert_same(GameState.tonight(), night)
+
+
+## A layout made for the night as written is never reused for its mirrored copy.
+func test_a_mirrored_night_is_laid_out_for_its_own_routes() -> void:
+	var night: NightSchedule = _schedule()
+	night.id = "test_night"
+	var mirrored: NightSchedule = NightVariants.mirrored(night, GameState.mirror_width_px())
+	GameState.night_layout = HazardLayout.new()
+	GameState.night_layout.night_id = night.id
+	GameState.begin_night(mirrored)
+	assert_eq(GameState.night_layout.night_id, "test_night~mirror")

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="34" height="14" viewBox="0 0 34 14">
+  <!-- Cut-out cat: the open eyes. Shown at 34 x 14, centred on the face; a blink squashes
+       them from the middle. -->
+  <ellipse cx="6" cy="7" rx="4.5" ry="6" fill="#122038"/>
+  <ellipse cx="28" cy="7" rx="4.5" ry="6" fill="#122038"/>
+  <circle cx="7.5" cy="5" r="1.6" fill="#FFF4D6"/>
+  <circle cx="29.5" cy="5" r="1.6" fill="#FFF4D6"/>
+</svg>

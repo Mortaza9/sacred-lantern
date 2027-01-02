@@ -5,7 +5,16 @@ extends GutTest
 
 const UPGRADES_DIR: String = "res://data/upgrades"
 const TRANSLATIONS_PATH: String = "res://localization/translations.csv"
-const REQUIRED_IDS: Array[String] = ["wider_lens", "brighter_flame", "smooth_gears"]
+const REQUIRED_IDS: Array[String] = [
+	"wider_lens",
+	"brighter_flame",
+	"smooth_gears",
+	"larger_oil_tank",
+	"efficient_wick",
+	"fog_horn",
+	"rowboat",
+	"storm_shutters",
+]
 
 var _upgrades: Array[Upgrade] = []
 ## Translation key -> [en, fr].
@@ -40,7 +49,7 @@ func test_every_resource_in_the_folder_is_an_upgrade() -> void:
 		assert_true(res is Upgrade, "%s is not an Upgrade" % res.resource_path)
 
 
-func test_the_first_upgrades_exist() -> void:
+func test_every_spec_upgrade_exists() -> void:
 	var ids: Array[String] = []
 	for u: Upgrade in _upgrades:
 		ids.append(u.id)

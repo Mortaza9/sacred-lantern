@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 extends GutTest
 ## Checks every shipped weather in data/weather against the rules any weather must follow:
 ## one fallback, a translated name, chances that fit, an icon. Which numbers they hold is
@@ -5,6 +6,10 @@ extends GutTest
 
 const WEATHER_DIR: String = "res://data/weather"
 const TRANSLATIONS_PATH: String = "res://localization/translations.csv"
+const BALANCE: Balance = preload("res://data/balance.tres")
+## Fewest seconds between two lightning flashes (WCAG: at most three flashes a second; far
+## fewer here).
+const MIN_FLASH_GAP_S: float = 3.0
 
 var _weathers: Array[Weather] = []
 ## Translation key -> [en, fr].
@@ -93,3 +98,80 @@ func test_the_first_days_have_only_the_fallback() -> void:
 	for weather: Weather in _weathers:
 		if not weather.is_fallback:
 			assert_gt(weather.first_day, 1, weather.id)
+
+
+func test_no_two_weathers_are_guaranteed_on_the_same_day() -> void:
+	var seen: Dictionary = {}
+	for weather: Weather in _weathers:
+		if weather.guaranteed_day > 0:
+			assert_false(seen.has(weather.guaranteed_day), "%s day" % weather.id)
+			seen[weather.guaranteed_day] = true
+
+
+func test_a_weather_that_hides_hazards_looks_foggy() -> void:
+	for weather: Weather in _weathers:
+		if weather.hides_hazards:
+			assert_not_null(weather.look, weather.id)
+			if weather.look != null:
+				assert_gt(weather.look.fog_density, 0.0, weather.id)
+
+
+func test_the_fallback_hides_nothing() -> void:
+	for weather: Weather in _weathers:
+		if weather.is_fallback:
+			assert_false(weather.hides_hazards, weather.id)
+
+
+func test_every_weather_look_has_its_ambience() -> void:
+	for weather: Weather in _weathers:
+		if weather.look != null:
+			assert_not_null(weather.look.ambience, weather.id)
+
+
+func test_a_weather_that_sways_ships_sways_them_gently_and_inside_the_easing_room() -> void:
+	for weather: Weather in _weathers:
+		assert_gte(weather.sway_px, 0.0, weather.id)
+		if weather.sway_px <= 0.0:
+			continue
+		assert_gt(weather.sway_period_s, 0.0, weather.id)
+		assert_lte(weather.sway_px, BALANCE.avoid_offset_max_px, weather.id)
+		assert_gte(BALANCE.ship_sway_shelter_px, weather.sway_px, "%s: shelter" % weather.id)
+
+
+func test_damage_and_driftwood_ranges_run_from_low_to_high() -> void:
+	for weather: Weather in _weathers:
+		for range_of: Vector2i in [weather.damage_count, weather.driftwood_found]:
+			assert_gte(range_of.x, 0, weather.id)
+			assert_lte(range_of.x, range_of.y, weather.id)
+
+
+func test_the_fallback_neither_sways_ships_nor_does_damage() -> void:
+	for weather: Weather in _weathers:
+		if weather.is_fallback:
+			assert_eq(weather.sway_px, 0.0, weather.id)
+			assert_eq(weather.damage_count, Vector2i.ZERO, weather.id)
+
+
+func test_a_weather_that_damages_the_lighthouse_is_the_storm_with_its_look() -> void:
+	for weather: Weather in _weathers:
+		if weather.damage_count.y > 0:
+			assert_gt(weather.sway_px, 0.0, weather.id)
+			assert_not_null(weather.look, weather.id)
+			if weather.look != null:
+				assert_gt(weather.look.rain_amount, 0.0, "%s rains" % weather.id)
+				assert_gt(weather.look.swell_scale, 1.0, "%s has a rougher sea" % weather.id)
+				assert_gt(weather.look.lightning_energy, 0.0, "%s has lightning" % weather.id)
+
+
+## For players sensitive to flashing light: one soft flash at a time, seconds apart.
+func test_lightning_is_soft_and_seconds_apart() -> void:
+	for weather: Weather in _weathers:
+		if weather.look == null or weather.look.lightning_energy <= 0.0:
+			continue
+		var look: WeatherLook = weather.look
+		assert_gte(look.lightning_interval_s.x, MIN_FLASH_GAP_S, weather.id)
+		assert_lte(look.lightning_interval_s.x, look.lightning_interval_s.y, weather.id)
+		assert_gte(look.lightning_rise_s, 0.1, "%s rises softly" % weather.id)
+		assert_gte(look.lightning_fade_s, 0.5, "%s fades slowly" % weather.id)
+		assert_lte(look.lightning_energy, 2.0, "%s stays gentle" % weather.id)
+		assert_between(look.lightning_sky_amount, 0.0, 0.5, weather.id)

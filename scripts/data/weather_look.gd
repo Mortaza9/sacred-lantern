@@ -26,6 +26,40 @@ extends Resource
 ## Streak length, as a share of the screen height.
 @export var rain_streak_length: float = 0.05
 
+@export_group("Fog")
+## The colour far things fade into. Only used when fog_density is above 0.
+@export var fog_color: Color = Color(0.32, 0.38, 0.48)
+## How much of the view the fog takes at the horizon, from 0 (no fog) to 1. None at the
+## bottom of the screen.
+@export var fog_density: float = 0.0
+## How the fog thickens between the bottom of the screen and the horizon: above 1 keeps the
+## near sea clearer, below 1 brings the fog closer.
+@export var fog_curve: float = 1.0
+## How brightly the fog itself glows in the night's light.
+@export var fog_light_energy: float = 1.0
+## How far up the sky the fog hides it, in play world px above the horizon.
+@export var fog_sky_px: float = 220.0
+
+@export_group("Sea")
+## Multiplies the waves' height (Visuals.wave_height_px): above 1 is a rougher sea.
+@export var swell_scale: float = 1.0
+
+@export_group("Lightning")
+## Shortest and longest wait between two flashes, in seconds. Each flash is one soft glow
+## that fades, never a strobe. Used only when lightning_energy is above 0.
+@export var lightning_interval_s: Vector2 = Vector2(7.0, 14.0)
+## How much a flash adds to the moon light at its peak, as a share of its own energy.
+## 0 is no lightning.
+@export var lightning_energy: float = 0.0
+## How much a flash lightens the sky and its clouds at its peak, from 0 to 1.
+@export var lightning_sky_amount: float = 0.35
+@export var lightning_color: Color = Color(0.8, 0.85, 1.0)
+## Seconds a flash takes to brighten, then to fade away.
+@export var lightning_rise_s: float = 0.15
+@export var lightning_fade_s: float = 1.4
+
 @export_group("Sound")
 ## Looped under the waves all night. Null for none.
 @export var ambience: AudioStream
+## Played once with each lightning flash, such as far-off thunder. Null for none.
+@export var thunder: AudioStream

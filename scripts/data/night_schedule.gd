@@ -12,10 +12,13 @@ extends Resource
 ## night gets more than the least when it needs them to put an island on every route.
 ## (0, 0) is a night with no islands.
 @export var island_count: Vector2i = Vector2i.ZERO
-## A seed known to give this night a good layout, used if random ones keep failing.
-## tests/test_night_schedules.gd checks it.
+## A seed known to give this night a good layout, used if random ones keep failing. When the
+## night may be mirrored it must work on both sides. tests/test_night_schedules.gd checks it.
 @export var fallback_seed: int = 1
 @export var ships: Array[ShipSpawn] = []
+## Whether a day may play this night mirrored left to right (see NightVariants). Turn it off
+## for a night whose routes only work on one side.
+@export var can_mirror: bool = true
 
 
 ## True when this night may be played on the given day.

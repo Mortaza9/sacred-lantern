@@ -245,10 +245,10 @@ func test_a_wrecks_value_of_the_wrong_type_counts_as_none() -> void:
 	assert_eq(GameState.wrecks_total, 0)
 
 
-func test_the_save_is_version_two_and_holds_the_wrecks() -> void:
-	assert_eq(GameState.SAVE_VERSION, 2)
+func test_the_save_is_version_three_and_holds_the_wrecks() -> void:
+	assert_eq(GameState.SAVE_VERSION, 3)
 	GameState.wrecks_total = 3
 	assert_true(SaveManager.save_game())
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.save_path))
-	assert_eq(int(saved["version"]), 2)
+	assert_eq(int(saved["version"]), 3)
 	assert_eq(int(saved["wrecks_total"]), 3)

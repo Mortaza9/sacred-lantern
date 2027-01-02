@@ -4,6 +4,8 @@ extends GutTest
 ## night end that use them.
 
 const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const TANK_FIXTURE: Upgrade = preload("res://tests/fixtures/upgrade_tank.tres")
+const BOAT_FIXTURE: Upgrade = preload("res://tests/fixtures/upgrade_driftwood.tres")
 const STARTING_COINS: int = 25
 
 ## The game's own tuning and upgrades, put back after each test.
@@ -120,6 +122,26 @@ func test_upgrade_cost_is_minus_one_without_a_listed_cost() -> void:
 	u.max_level = 3
 	assert_eq(EconomyRules.upgrade_cost(u, 1), -1)
 	assert_eq(EconomyRules.upgrade_cost(u, -1), -1)
+
+
+func test_driftwood_cost_is_zero_for_a_coin_only_upgrade() -> void:
+	var tank: Upgrade = TANK_FIXTURE
+	for level: int in [0, 1, 2]:
+		assert_eq(EconomyRules.upgrade_driftwood_cost(tank, level), 0)
+
+
+func test_driftwood_cost_is_the_next_level_cost() -> void:
+	var boat: Upgrade = BOAT_FIXTURE
+	assert_eq(EconomyRules.upgrade_driftwood_cost(boat, 0), 10)
+	assert_eq(EconomyRules.upgrade_driftwood_cost(boat, 1), 0)
+
+
+func test_driftwood_cost_is_minus_one_at_max_level() -> void:
+	var boat: Upgrade = BOAT_FIXTURE
+	var tank: Upgrade = TANK_FIXTURE
+	assert_eq(EconomyRules.upgrade_driftwood_cost(boat, 2), -1)
+	assert_eq(EconomyRules.upgrade_driftwood_cost(tank, 3), -1)
+	assert_eq(EconomyRules.upgrade_driftwood_cost(tank, -1), -1)
 
 
 # buying oil

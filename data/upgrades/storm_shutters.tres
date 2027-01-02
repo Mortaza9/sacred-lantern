@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "storm_shutters"
+name_key = "UPGRADE_STORM_SHUTTERS"
+description_key = "UPGRADE_STORM_SHUTTERS_DESC"
+sort_order = 80
+max_level = 1
+coin_costs = Array[int]([190])
+driftwood_costs = Array[int]([15])
+stat = "storm_damage_block_chance"
+value_per_level = 0.5

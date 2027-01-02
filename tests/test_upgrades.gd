@@ -3,6 +3,9 @@ extends GutTest
 ## Tests for upgrade maths, buying upgrades and what bought levels do to the tank and beam.
 
 const BALANCE: Balance = preload("res://tests/fixtures/balance.tres")
+const TANK_FIXTURE: Upgrade = preload("res://tests/fixtures/upgrade_tank.tres")
+const WICK_FIXTURE: Upgrade = preload("res://tests/fixtures/upgrade_wick.tres")
+const BOAT_FIXTURE: Upgrade = preload("res://tests/fixtures/upgrade_driftwood.tres")
 const NIGHT_SCENE: PackedScene = preload("res://scenes/night/night.tscn")
 const EPSILON: float = 0.001
 
@@ -116,6 +119,28 @@ func test_stat_value_adds_per_level_to_the_base() -> void:
 	assert_almost_eq(UpgradeRules.stat_value(_gears(), BALANCE, 1), 180.0 + 45.0, EPSILON)
 
 
+func test_a_tank_upgrade_bought_three_times_grows_the_tank() -> void:
+	var tank: Upgrade = TANK_FIXTURE
+	var result: Balance = _apply([tank], {tank.id: 3})
+	assert_almost_eq(result.tank_size, BALANCE.tank_size + 3.0 * tank.value_per_level, EPSILON)
+	assert_almost_eq(result.tank_size, 120.0, EPSILON)
+
+
+func test_a_wick_upgrade_bought_twice_lowers_the_oil_use() -> void:
+	var wick: Upgrade = WICK_FIXTURE
+	var result: Balance = _apply([wick], {wick.id: 2})
+	assert_almost_eq(
+		result.oil_use_per_s, BALANCE.oil_use_per_s + 2.0 * wick.value_per_level, EPSILON
+	)
+	assert_almost_eq(result.oil_use_per_s, 0.6, EPSILON)
+
+
+func test_an_upgrade_that_only_raises_a_stat_starts_from_zero() -> void:
+	var boat: Upgrade = BOAT_FIXTURE
+	assert_almost_eq(_apply([boat], {}).wreck_reward_ratio, 0.0, EPSILON)
+	assert_almost_eq(_apply([boat], {boat.id: 1}).wreck_reward_ratio, 0.5, EPSILON)
+
+
 # buying
 
 
@@ -177,6 +202,84 @@ func test_refused_upgrade_emits_nothing() -> void:
 	watch_signals(GameState)
 	GameState.buy_upgrade(lens)
 	assert_signal_not_emitted(GameState, "purchase_made")
+
+
+func _wood_upgrade() -> Upgrade:
+	var boat: Upgrade = BOAT_FIXTURE
+	GameState.upgrades = [boat]
+	return boat
+
+
+func test_buy_with_coins_but_too_little_driftwood_changes_nothing() -> void:
+	var boat: Upgrade = _wood_upgrade()
+	GameState.coins = 1000
+	GameState.driftwood = 9
+	watch_signals(GameState)
+	assert_false(GameState.can_buy_upgrade(boat))
+	assert_false(GameState.buy_upgrade(boat))
+	assert_eq(GameState.coins, 1000)
+	assert_eq(GameState.driftwood, 9)
+	assert_eq(GameState.get_upgrade_level(boat.id), 0)
+	assert_signal_not_emitted(GameState, "purchase_made")
+	assert_signal_not_emitted(GameState, "coins_changed")
+	assert_signal_not_emitted(GameState, "driftwood_changed")
+
+
+func test_buy_with_driftwood_but_too_few_coins_changes_nothing() -> void:
+	var boat: Upgrade = _wood_upgrade()
+	GameState.coins = 299
+	GameState.driftwood = 50
+	assert_false(GameState.can_buy_upgrade(boat))
+	assert_false(GameState.buy_upgrade(boat))
+	assert_eq(GameState.coins, 299)
+	assert_eq(GameState.driftwood, 50)
+	assert_eq(GameState.get_upgrade_level(boat.id), 0)
+
+
+func test_buy_with_enough_coins_and_driftwood_spends_both() -> void:
+	var boat: Upgrade = _wood_upgrade()
+	GameState.coins = 350
+	GameState.driftwood = 12
+	watch_signals(GameState)
+	assert_true(GameState.can_buy_upgrade(boat))
+	assert_true(GameState.buy_upgrade(boat))
+	assert_eq(GameState.coins, 50)
+	assert_eq(GameState.driftwood, 2)
+	assert_eq(GameState.get_upgrade_level(boat.id), 1)
+	assert_signal_emit_count(GameState, "purchase_made", 1)
+	assert_signal_emitted_with_parameters(GameState, "driftwood_changed", [2])
+
+
+func test_buy_with_exactly_the_driftwood_works() -> void:
+	var boat: Upgrade = _wood_upgrade()
+	GameState.coins = 300
+	GameState.driftwood = 10
+	assert_true(GameState.buy_upgrade(boat))
+	assert_eq(GameState.driftwood, 0)
+	assert_eq(GameState.coins, 0)
+
+
+func test_a_level_that_needs_no_driftwood_keeps_the_driftwood() -> void:
+	var boat: Upgrade = _wood_upgrade()
+	GameState.upgrade_levels = {boat.id: 1}
+	GameState.coins = 600
+	GameState.driftwood = 0
+	watch_signals(GameState)
+	assert_true(GameState.can_buy_upgrade(boat))
+	assert_true(GameState.buy_upgrade(boat))
+	assert_eq(GameState.driftwood, 0)
+	assert_signal_not_emitted(GameState, "driftwood_changed")
+
+
+func test_cannot_buy_a_maxed_upgrade_even_when_rich() -> void:
+	var boat: Upgrade = _wood_upgrade()
+	GameState.upgrade_levels = {boat.id: 2}
+	GameState.coins = 5000
+	GameState.driftwood = 500
+	assert_false(GameState.can_buy_upgrade(boat))
+	assert_false(GameState.buy_upgrade(boat))
+	assert_eq(GameState.coins, 5000)
+	assert_eq(GameState.driftwood, 500)
 
 
 # what bought levels do

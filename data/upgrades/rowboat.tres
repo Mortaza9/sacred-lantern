@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "rowboat"
+name_key = "UPGRADE_ROWBOAT"
+description_key = "UPGRADE_ROWBOAT_DESC"
+sort_order = 70
+max_level = 1
+coin_costs = Array[int]([225])
+driftwood_costs = Array[int]([10])
+stat = "wreck_reward_ratio"
+value_per_level = 0.5

@@ -1,7 +1,7 @@
 // The visible shaft of light: a soft additive wedge drawn over everything under it.
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_test_disabled, depth_draw_never,
-		shadows_disabled;
+		shadows_disabled, fog_disabled;
 
 uniform vec4 color : source_color;
 uniform float alpha;

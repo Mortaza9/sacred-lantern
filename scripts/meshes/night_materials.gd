@@ -4,10 +4,16 @@ extends RefCounted
 
 const GLOW_SHADER: Shader = preload("res://art/shaders/glow.gdshader")
 const FOAM_SHADER: Shader = preload("res://art/shaders/foam.gdshader")
+const GHOST_SHADER: Shader = preload("res://art/shaders/ghost.gdshader")
+const FOG_ISLAND_SHADER: Shader = preload("res://art/shaders/fog_island.gdshader")
+## Ghosts draw after the beam haze, so the haze does not wash them out, and before the rain.
+const GHOST_DRAW_ORDER: int = 1
 
 static var _painted: StandardMaterial3D
 static var _glowing: StandardMaterial3D
 static var _foam: ShaderMaterial
+static var _ghost: ShaderMaterial
+static var _fog_island: ShaderMaterial
 
 
 ## Lit surface coloured by its vertices.
@@ -28,6 +34,31 @@ static func glowing() -> StandardMaterial3D:
 		_glowing.vertex_color_is_srgb = true
 		_glowing.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return _glowing
+
+
+## The one see-through material of every ghostly model, both its surfaces. Each model fades
+## itself through the instance uniform "reveal".
+static func ghost() -> ShaderMaterial:
+	if _ghost == null:
+		_ghost = ShaderMaterial.new()
+		_ghost.shader = GHOST_SHADER
+		_ghost.render_priority = GHOST_DRAW_ORDER
+	return _ghost
+
+
+## Gives the ghost material the night's pale colour.
+static func tint_ghost(look: Visuals) -> void:
+	ghost().set_shader_parameter("color", look.ghost_color)
+
+
+## The land of every island on a foggy night, in place of painted(). Each island sinks into
+## the sea's colour through the instance uniform "reveal". Its settings are read once.
+static func fog_island(projection: SeaProjection) -> ShaderMaterial:
+	if _fog_island == null:
+		_fog_island = ShaderMaterial.new()
+		_fog_island.shader = FOG_ISLAND_SHADER
+		_fog_island.set_shader_parameter("hidden_color", projection.visuals.sea_color)
+	return _fog_island
 
 
 ## A soft additive halo that faces the camera. Each caller owns its copy, to fade it.

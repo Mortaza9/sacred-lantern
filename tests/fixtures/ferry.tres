@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShipType" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ship_type.gd" id="1_ship_type"]
+[ext_resource type="Resource" path="res://data/ships/looks/ferry_look.tres" id="2_look"]
+
+[resource]
+script = ExtResource("1_ship_type")
+id = "ferry"
+name_key = "SHIP_FERRY"
+first_day = 11
+speed = 55.0
+size = 1
+length_px = 110.0
+width_px = 40.0
+reward = 15
+danger_rate_multiplier = 1.0
+turn_rate = 0.75
+look = ExtResource("2_look")

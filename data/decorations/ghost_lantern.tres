@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Decoration" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/decoration.gd" id="1_decoration"]
+[ext_resource type="Texture2D" path="res://art/day/decoration_ghost_lantern.svg" id="2_art"]
+
+[resource]
+script = ExtResource("1_decoration")
+id = "ghost_lantern"
+name_key = "DECORATION_GHOST_LANTERN"
+texture = ExtResource("2_art")
+anchor = Vector2(0.9321, 0.6963)

@@ -85,3 +85,38 @@ func test_begin_night_stores_the_schedule_and_keeps_the_oil() -> void:
 	GameState.selected_night = null
 	GameState.night_layout = null
 	GameState.from_dict({})
+
+
+func test_add_driftwood_increases_the_count_and_emits() -> void:
+	watch_signals(GameState)
+	GameState.add_driftwood(6)
+	assert_eq(GameState.driftwood, 6)
+	assert_signal_emitted_with_parameters(GameState, "driftwood_changed", [6])
+
+
+func test_add_driftwood_never_goes_below_zero() -> void:
+	GameState.add_driftwood(3)
+	GameState.add_driftwood(-10)
+	assert_eq(GameState.driftwood, 0)
+
+
+func test_spend_driftwood_takes_it_and_emits() -> void:
+	GameState.add_driftwood(8)
+	watch_signals(GameState)
+	assert_true(GameState.spend_driftwood(5))
+	assert_eq(GameState.driftwood, 3)
+	assert_signal_emitted_with_parameters(GameState, "driftwood_changed", [3])
+
+
+func test_spend_driftwood_fails_when_short() -> void:
+	GameState.add_driftwood(4)
+	watch_signals(GameState)
+	assert_false(GameState.spend_driftwood(5))
+	assert_eq(GameState.driftwood, 4)
+	assert_signal_not_emitted(GameState, "driftwood_changed")
+
+
+func test_spending_every_last_driftwood_succeeds() -> void:
+	GameState.add_driftwood(4)
+	assert_true(GameState.spend_driftwood(4))
+	assert_eq(GameState.driftwood, 0)

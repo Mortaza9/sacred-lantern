@@ -1,6 +1,7 @@
 class_name WeatherRules
 extends RefCounted
-## Pure rule for each night's weather, and what it does to the beam.
+## Pure rule for each night's weather, what it does to the beam and the ships, and whether it
+## brings a visitor.
 
 
 ## Weathers that may come on this day. Days past the cap use the cap day's.
@@ -40,9 +41,23 @@ static func pick(weathers: Array[Weather], day: int, run_seed: int, cap_day: int
 	return fallback
 
 
-## A copy of b with the weather's effect on the beam. Null weather changes nothing.
+## Whether the weather's visitor comes tonight. The same day of the same game always gives the
+## same answer. Never before its first day, nor for a weather with no visitor.
+static func visitor_comes(w: Weather, day: int, run_seed: int) -> bool:
+	if w == null or w.visitor == null or w.visitor_chance <= 0.0 or day < w.visitor_first_day:
+		return false
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	# Its own seed, so it never moves in step with the weather or the night.
+	rng.seed = hash([run_seed, day, "visitor"])
+	return rng.randf() < w.visitor_chance
+
+
+## A copy of b with the weather's effect on the beam and the ships' sway. Null weather
+## changes nothing.
 static func apply(b: Balance, w: Weather) -> Balance:
 	var result: Balance = b.duplicate() as Balance
 	if w != null:
 		result.beam_range_ratio *= w.beam_range_multiplier
+		result.ship_sway_px = w.sway_px
+		result.ship_sway_period_s = w.sway_period_s
 	return result

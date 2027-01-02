@@ -1,6 +1,10 @@
 class_name NightWorld
 extends Node3D
-## The 3D stage of the night: camera, sky light, sea and the sky above the horizon.
+## The 3D stage of the night: camera, sky light, sea and the sky above the horizon, and the
+## weather's rain and lightning.
+
+## A lightning flash has started (stormy nights only).
+signal lightning_flashed
 
 const SEA_SHADER: Shader = preload("res://art/shaders/sea.gdshader")
 const SKY_SHADER: Shader = preload("res://art/shaders/sky.gdshader")
@@ -16,6 +20,11 @@ var _horizon_px: float = 0.0
 var _weather: WeatherLook
 ## Only on rainy nights.
 var _rain: RainView
+## Only on foggy nights: the fog is fitted to each screen.
+var _fog_environment: Environment
+var _moon: DirectionalLight3D
+## Only on stormy nights.
+var _lightning: LightningView
 
 
 ## horizon_px is the play world y where the sea ends and the sky stands. weather changes the
@@ -33,11 +42,21 @@ func setup(projection: SeaProjection, horizon_px: float, weather: WeatherLook = 
 		_rain = RainView.new()
 		_rain.setup(weather)
 		_camera.add_child(_rain)
+	if weather != null and weather.lightning_energy > 0.0:
+		_lightning = LightningView.new()
+		_lightning.setup(_moon, _sky_material, weather)
+		_lightning.flashed.connect(lightning_flashed.emit)
+		add_child(_lightning)
 
 
 ## The rain in front of the camera, or null on a dry night.
 func get_rain() -> RainView:
 	return _rain
+
+
+## The lightning, or null on a night without it.
+func get_lightning() -> LightningView:
+	return _lightning
 
 
 ## Puts the 3D camera where camera says, and makes the sky tall enough for this screen.
@@ -48,6 +67,8 @@ func fit_view(camera: NightCamera) -> void:
 	_camera.near = _projection.units(camera.eye_height_px * 0.25)
 	_camera.far = reach * 4.0
 	_fit_sky(camera.sky_height_px() + _projection.visuals.sky_margin_px)
+	if _fog_environment != null:
+		_fit_fog(camera)
 	if _rain != null:
 		var size: Vector2 = get_viewport().get_visible_rect().size
 		_rain.fit(_camera.fov, size.x / maxf(size.y, 1.0), _camera.near)
@@ -70,14 +91,44 @@ func _add_sky_light(look: Visuals) -> void:
 	environment.ambient_light_energy = (
 		look.ambient_energy * (_weather.ambient_energy_scale if _weather != null else 1.0)
 	)
+	if _weather != null and _weather.fog_density > 0.0:
+		_add_fog(environment, _weather)
 	var holder: WorldEnvironment = WorldEnvironment.new()
 	holder.environment = environment
 	add_child(holder)
-	var moon: DirectionalLight3D = DirectionalLight3D.new()
-	moon.light_color = look.moon_color
-	moon.light_energy = look.moon_energy * (_weather.moon_energy_scale if _weather != null else 1.0)
-	moon.rotation_degrees = look.moon_rotation_deg
-	add_child(moon)
+	_moon = DirectionalLight3D.new()
+	_moon.light_color = look.moon_color
+	_moon.light_energy = (
+		look.moon_energy * (_weather.moon_energy_scale if _weather != null else 1.0)
+	)
+	_moon.rotation_degrees = look.moon_rotation_deg
+	add_child(_moon)
+
+
+## Depth fog, from none at the bottom of the screen to its full amount at the horizon: cheap
+## on the Mobile renderer, with no screen-wide quad. The sky, the halos, the beam and the
+## danger rings ignore it (fog_disabled), so lanterns shine through and the sky fades into it
+## by its own haze. fit_view sets where it starts and ends for each screen.
+func _add_fog(environment: Environment, weather: WeatherLook) -> void:
+	environment.fog_enabled = true
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_light_color = weather.fog_color
+	environment.fog_light_energy = weather.fog_light_energy
+	environment.fog_density = weather.fog_density
+	environment.fog_depth_curve = weather.fog_curve
+	environment.fog_sun_scatter = 0.0
+	environment.fog_aerial_perspective = 0.0
+	environment.fog_sky_affect = 1.0
+	_fog_environment = environment
+
+
+func _fit_fog(camera: NightCamera) -> void:
+	var view: PackedVector2Array = camera.view_polygon()
+	var bottom: Vector2 = (view[2] + view[3]) * 0.5
+	var horizon: Vector2 = Vector2(NightRules.base_size().x * 0.5, _horizon_px)
+	var eye: Vector3 = _camera.transform.origin
+	_fog_environment.fog_depth_begin = eye.distance_to(_projection.to_world(bottom))
+	_fog_environment.fog_depth_end = eye.distance_to(_projection.to_world(horizon))
 
 
 func _add_sea(look: Visuals) -> void:
@@ -89,7 +140,8 @@ func _add_sea(look: Visuals) -> void:
 	material.shader = SEA_SHADER
 	material.set_shader_parameter("deep_color", look.sea_color)
 	material.set_shader_parameter("crest_color", look.sea_crest_color)
-	material.set_shader_parameter("wave_height", look.wave_height_px)
+	var swell: float = _weather.swell_scale if _weather != null else 1.0
+	material.set_shader_parameter("wave_height", look.wave_height_px * swell)
 	NightMaterials.set_swell(material, _projection)
 	plane.material = material
 	_sea = MeshInstance3D.new()
@@ -125,6 +177,10 @@ func _add_sky(look: Visuals) -> void:
 	_sky_material.set_shader_parameter(
 		"moon_alpha", _weather.moon_alpha if _weather != null else 1.0
 	)
+	var foggy: bool = _weather != null and _weather.fog_density > 0.0
+	_sky_material.set_shader_parameter("fog_color", _weather.fog_color if foggy else Color.BLACK)
+	_sky_material.set_shader_parameter("fog_height_px", _weather.fog_sky_px if foggy else 0.0)
+	_sky_material.set_shader_parameter("fog_amount", _weather.fog_density if foggy else 0.0)
 	_sky_mesh.material = _sky_material
 	_sky = MeshInstance3D.new()
 	_sky.name = "Sky"

@@ -12,5 +12,11 @@
 | `lamp_click.ogg` | `metalClick` from Kenney, 50 RPG sound effects (same link) | CC0 |
 | `oil_empty.ogg` | `minimize_006` from Kenney, Interface Sounds (same link as `ui_tap.ogg`) | CC0 |
 | `wind_loop.wav` | Made by `tools/make_wind_loop.py` from filtered noise (no source recording) | CC0 |
+| `fog_loop.wav` | Made by `tools/make_fog_loop.py` from filtered noise (no source recording) | CC0 |
+| `storm_loop.wav` | Made by `tools/make_storm_loop.py` from filtered noise (no source recording) | CC0 |
+| `thunder.wav` | Made by `tools/make_thunder.py` from filtered noise (no source recording) | CC0 |
+| `fog_horn.wav` | Made by `tools/make_fog_horn.py` from a synthesised low reed tone and breath noise (no source recording) | CC0 |
+| `ghost_chime.wav` | Made by `tools/make_ghost_chime.py` from synthesised detuned sines and soft noise (no source recording) | CC0 |
+| `cat_purr.wav` | Made by `tools/make_purr.py` from pulsed low-passed noise and a low hum (no source recording) | CC0 |
 | `gulls_loop.wav` | Made by `tools/make_gulls_loop.py` from `source/gulls/ambient_1.wav` to `ambient_7.wav`: "Seagull Ambient 1" to "7" from "Solo Seagull Sound Effects" by Rango Mango (https://opengameart.org/content/solo-seagull-sound-effects). The uploader cut them from a YouTube video whose owner, they say, gave permission for free commercial use with no attribution. | CC0 as tagged by the uploader (not verified at the video) |
 | `music/vaporware.mp3` | "Vaporware" (Calm Piano 1) by The Cynic Project / cynicmusic.com / pixelsphere.org (https://opengameart.org/content/calm-piano-1-vaporware). CC0; the author asks for the attribution above. | CC0 |

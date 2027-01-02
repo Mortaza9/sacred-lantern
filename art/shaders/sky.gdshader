@@ -1,7 +1,8 @@
 // The night sky above the horizon: a soft gradient, slow moonlit clouds, a few faint stars
 // and a light haze where it meets the sea. UV.y is 0 at the top and 1 at the horizon.
 shader_type spatial;
-render_mode unshaded, shadows_disabled;
+// The scene's depth fog would turn the whole far wall grey: the sky has its own haze instead.
+render_mode unshaded, shadows_disabled, fog_disabled;
 
 uniform vec4 top_color : source_color;
 uniform vec4 horizon_color : source_color;
@@ -20,6 +21,15 @@ uniform float cloud_cover;
 uniform float star_amount;
 // How much of the moon and its halo show through: lower under rain clouds.
 uniform float moon_alpha = 1.0;
+// On foggy nights the fog's colour hides the sky from the horizon up to this height, in px,
+// so the fogged sea runs into it with no edge. 0 is no fog.
+uniform vec4 fog_color : source_color;
+uniform float fog_height_px = 0.0;
+// How much the fog hides at the horizon, as on the sea there.
+uniform float fog_amount = 0.0;
+// A far-off lightning flash lighting the clouds from within, from 0 (none) up.
+uniform float flash = 0.0;
+uniform vec4 flash_color : source_color = vec4(0.8, 0.85, 1.0, 1.0);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -73,6 +83,8 @@ void fragment() {
 	vec3 lit = mix(cloud_color.rgb, moon_color.rgb, clamp((halo * 1.6 + 0.1) * moon_alpha, 0.0, 0.75));
 	sky = mix(sky, lit, cloud * 0.9);
 	sky += vec3(star) * (1.0 - cloud) * 0.8;
+	// The flash lights the thick of the clouds most, so their shapes show for a moment.
+	sky = mix(sky, flash_color.rgb, flash * cloud * clamp(shape * 1.4 - 0.35, 0.15, 1.0));
 
 	// A crescent moon: its disc, less a second disc that hides its dark side.
 	float disc = 1.0 - smoothstep(moon_radius_px - 1.5, moon_radius_px + 1.5, to_moon);
@@ -84,5 +96,8 @@ void fragment() {
 
 	// A light haze where the sky meets the sea.
 	sky = mix(sky, horizon_color.rgb * 1.15, (1.0 - smoothstep(0.0, 26.0, px.y)) * 0.6);
+	if (fog_height_px > 0.0) {
+		sky = mix(sky, fog_color.rgb, fog_amount * (1.0 - smoothstep(0.0, fog_height_px, px.y)));
+	}
 	ALBEDO = sky;
 }

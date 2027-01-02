@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scenes/day/day_hub.gd" id="1_hub"]
 [ext_resource type="Theme" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
@@ -11,6 +11,10 @@
 [ext_resource type="Texture2D" uid="uid://c26qhgy7vbsch" path="res://art/icons/gear.svg" id="9_gear"]
 [ext_resource type="Texture2D" uid="uid://d4k2vn6gju2wf" path="res://art/day/day_background.svg" id="10_background"]
 [ext_resource type="Texture2D" uid="uid://5jexk7hs8ctx" path="res://art/day/island_bare_rock.svg" id="11_island"]
+[ext_resource type="Texture2D" uid="uid://bhgeqmjewu36t" path="res://art/icons/driftwood.svg" id="12_driftwood"]
+[ext_resource type="PackedScene" path="res://scenes/day/repairs.tscn" id="13_repairs"]
+[ext_resource type="PackedScene" path="res://scenes/day/event_card.tscn" id="14_event"]
+[ext_resource type="PackedScene" path="res://scenes/day/cat.tscn" id="15_cat"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
 bg_color = Color(0.07, 0.11, 0.2, 0.85)
@@ -30,6 +34,17 @@ corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_island_info"]
+content_margin_left = 32.0
+content_margin_top = 14.0
+content_margin_right = 32.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 0.97, 0.9, 0.88)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
 
 [sub_resource type="Theme" id="Theme_day"]
 Label/colors/font_color = Color(0.07, 0.11, 0.2, 1)
@@ -72,6 +87,28 @@ grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("11_island")
 
+[node name="Decorations" type="Control" parent="Island"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Cat" parent="Island" instance=ExtResource("15_cat")]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.616
+anchor_top = 0.7075
+anchor_right = 0.616
+anchor_bottom = 0.7075
+offset_left = -75.0
+offset_top = -138.0
+offset_right = 75.0
+offset_bottom = 12.0
+
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -92,6 +129,7 @@ theme_override_constants/separation = 40
 [node name="TopBar" type="HBoxContainer" parent="SafeArea/Layout"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 28
 
 [node name="Oil" type="Control" parent="SafeArea/Layout/TopBar"]
 custom_minimum_size = Vector2(340, 96)
@@ -123,6 +161,26 @@ shine_color = Color(1, 0.95, 0.76, 1)
 
 [node name="Amount" type="Label" parent="SafeArea/Layout/TopBar/Coins"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "0"
+
+[node name="Driftwood" type="HBoxContainer" parent="SafeArea/Layout/TopBar"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Layout/TopBar/Driftwood"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("12_driftwood")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="SafeArea/Layout/TopBar/Driftwood"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_font_sizes/font_size = 72
 text = "0"
 
@@ -168,25 +226,47 @@ mouse_filter = 2
 
 [node name="Activities" type="VBoxContainer" parent="SafeArea/Layout"]
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 0
 theme_override_constants/separation = 40
 
 [node name="Shop" type="Button" parent="SafeArea/Layout/Activities"]
-custom_minimum_size = Vector2(640, 168)
+custom_minimum_size = Vector2(540, 168)
 layout_mode = 2
 
 [node name="Repairs" type="Button" parent="SafeArea/Layout/Activities"]
-custom_minimum_size = Vector2(640, 168)
+custom_minimum_size = Vector2(540, 168)
 layout_mode = 2
 
 [node name="Mailbox" type="Button" parent="SafeArea/Layout/Activities"]
-custom_minimum_size = Vector2(640, 168)
+custom_minimum_size = Vector2(540, 168)
 layout_mode = 2
 
 [node name="Space2" type="Control" parent="SafeArea/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+
+[node name="IslandInfo" type="PanelContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_island_info")
+
+[node name="Lines" type="VBoxContainer" parent="SafeArea/Layout/IslandInfo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Grew" type="Label" parent="SafeArea/Layout/IslandInfo/Lines"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+
+[node name="Caption" type="Label" parent="SafeArea/Layout/IslandInfo/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
 
 [node name="LightLamp" type="Button" parent="SafeArea/Layout"]
 custom_minimum_size = Vector2(0, 240)
@@ -198,6 +278,14 @@ visible = false
 layout_mode = 1
 
 [node name="Mailbox" parent="." instance=ExtResource("7_mailbox")]
+visible = false
+layout_mode = 1
+
+[node name="Repairs" parent="." instance=ExtResource("13_repairs")]
+visible = false
+layout_mode = 1
+
+[node name="EventCard" parent="." instance=ExtResource("14_event")]
 visible = false
 layout_mode = 1
 

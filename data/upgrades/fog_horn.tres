@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Upgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "fog_horn"
+name_key = "UPGRADE_FOG_HORN"
+description_key = "UPGRADE_FOG_HORN_DESC"
+sort_order = 60
+max_level = 1
+coin_costs = Array[int]([265])
+stat = "fog_horn_charges"
+value_per_level = 1.0

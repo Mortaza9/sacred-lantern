@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GameEvent" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/game_event.gd" id="1_event"]
+[ext_resource type="Texture2D" path="res://art/icons/event_stray_cat.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_event")
+id = "stray_cat"
+title_key = "EVENT_STRAY_CAT_TITLE"
+body_key = "EVENT_STRAY_CAT_BODY"
+icon = ExtResource("2_icon")
+once = true
+guaranteed_by_day = 10
+unlocks_pet = true

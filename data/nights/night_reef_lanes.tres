@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="NightSchedule" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/night_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data/ship_spawn.gd" id="3_spawn"]
+[ext_resource type="Resource" path="res://data/ships/fishing_boat.tres" id="4_fishing"]
+[ext_resource type="Resource" path="res://data/ships/cargo_ship.tres" id="5_cargo"]
+
+[sub_resource type="Curve2D" id="Curve2D_bottom_to_west"]
+_data = {
+"points": PackedVector2Array(0, 0, -3, -141, 430, 2420, 20, 108, -20, -108, 420, 1950, 98, 70, -98, -70, 300, 1700, 159, 66, 0, 0, -230, 1480)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_cargo_south_west"]
+_data = {
+"points": PackedVector2Array(0, 0, 160, 0, -320, 1640, -150, 0, 110, 0, 230, 1705, -90, -90, 60, 70, 480, 1900, -20, -140, 0, 0, 520, 2440)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_north_east_far"]
+_data = {
+"points": PackedVector2Array(0, 0, -160, -15, 1320, 540, 160, 0, -160, 0, 820, 465, 170, 25, -170, -25, 320, 345, 180, 0, 0, 0, -230, 330)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_north_arc"]
+_data = {
+"points": PackedVector2Array(0, 0, -135, -57, 1400, 1020, 129, 38, -129, -38, 950, 830, 123, 0, -123, 0, 540, 770, 129, -38, -129, 38, 130, 830, 135, -57, 0, 0, -320, 1020)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_diag_west"]
+_data = {
+"points": PackedVector2Array(0, 0, 159, 51, -230, 480, -148, -57, 148, 57, 300, 650, -153, -50, 153, 50, 760, 860, -168, -36, 0, 0, 1320, 980)
+}
+point_count = 4
+
+[sub_resource type="Resource" id="Resource_spawn_fishing_1"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("4_fishing")
+delay_after_first_s = 0
+route = SubResource("Curve2D_bottom_to_west")
+hazard_window = Vector2(0.43, 0.85)
+
+[sub_resource type="Resource" id="Resource_spawn_cargo_1"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("5_cargo")
+delay_after_first_s = 10
+route = SubResource("Curve2D_cargo_south_west")
+hazard_window = Vector2(0.19, 0.59)
+
+[sub_resource type="Resource" id="Resource_spawn_fishing_2"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("4_fishing")
+delay_after_first_s = 20
+route = SubResource("Curve2D_north_east_far")
+hazard_window = Vector2(0.17, 0.47)
+
+[sub_resource type="Resource" id="Resource_spawn_cargo_2"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("5_cargo")
+delay_after_first_s = 24
+route = SubResource("Curve2D_north_arc")
+hazard_window = Vector2(0.1, 0.9)
+
+[sub_resource type="Resource" id="Resource_spawn_fishing_3"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("4_fishing")
+delay_after_first_s = 32
+route = SubResource("Curve2D_diag_west")
+hazard_window = Vector2(0.2, 0.55)
+
+[sub_resource type="Resource" id="Resource_spawn_fishing_4"]
+script = ExtResource("3_spawn")
+ship_type = ExtResource("4_fishing")
+delay_after_first_s = 40
+route = SubResource("Curve2D_bottom_to_west")
+hazard_window = Vector2(0.43, 0.85)
+
+[resource]
+script = ExtResource("1_schedule")
+id = "reef_lanes"
+name_key = "NIGHT_REEF_LANES"
+first_day = 4
+last_day = 10
+island_count = Vector2i(4, 6)
+fallback_seed = 0
+ships = Array[ExtResource("3_spawn")]([SubResource("Resource_spawn_fishing_1"), SubResource("Resource_spawn_cargo_1"), SubResource("Resource_spawn_fishing_2"), SubResource("Resource_spawn_cargo_2"), SubResource("Resource_spawn_fishing_3"), SubResource("Resource_spawn_fishing_4")])
